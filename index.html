@@ -1,0 +1,4000 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Mentorix — Estudos para Concursos</title>
+
+  <!-- PWA & Mobile/Tablet Home Screen Meta Tags -->
+  <meta name="theme-color" content="#6D28D9" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Mentorix" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" id="favicon-link" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236D28D9'/%3E%3Cstop offset='52%25' stop-color='%238B5CF6'/%3E%3Cstop offset='100%25' stop-color='%23D946EF'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='url(%23g)'/%3E%3Cpath d='M22 74 V26 L50 56 L78 26 V74' stroke='white' stroke-width='11' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js 4 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style>
+    /* =====================================================================
+     * 1. DESIGN SYSTEM & VARIÁVEIS DE TEMA (ROXO VIBRANTE)
+     * ===================================================================== */
+    :root {
+      --bg: #F6F3FF;
+      --surface: #FFFFFF;
+      --surface-2: #EFEAFF;
+      --surface-3: #E6DCFF;
+      --border: #D9CCF8;
+      --text: #1E1338;
+      --muted: #65548A;
+      --primary: #6D28D9;
+      --violet: #8B5CF6;
+      --fuchsia: #D946EF;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      --cyan: #06B6D4;
+      --grad-brand: linear-gradient(135deg, #6D28D9 0%, #8B5CF6 52%, #D946EF 100%);
+      --grad-soft: linear-gradient(135deg, rgba(109, 40, 217, 0.10), rgba(217, 70, 239, 0.10));
+      --shadow-sm: 0 2px 10px rgba(109, 40, 217, 0.08);
+      --shadow-md: 0 10px 28px rgba(109, 40, 217, 0.14);
+      --hm-0: #EAE3FF;
+      --hm-1: #C8B5FF;
+      --hm-2: #9B72FF;
+      --hm-3: #7C3AED;
+      --hm-4: #D946EF;
+      --glass: rgba(246, 243, 255, 0.88);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0E081C;
+      --surface: #170F2D;
+      --surface-2: #221642;
+      --surface-3: #2E1F57;
+      --border: #392768;
+      --text: #F5F1FF;
+      --muted: #B6A6DC;
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --hm-0: #221642;
+      --hm-1: #4C2A9B;
+      --hm-2: #6D28D9;
+      --hm-3: #9333EA;
+      --hm-4: #D946EF;
+      --glass: rgba(14, 8, 28, 0.86);
+    }
+
+    /* =====================================================================
+     * 2. ARQUITETURA CSS ZERO-OVERFLOW (320px -> WIDESCREEN)
+     * ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overflow-x: clip;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.45;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+      max-width: 100%;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    svg {
+      max-width: 100%;
+      height: auto;
+      flex-shrink: 0;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 12px;
+      overflow-x: clip;
+    }
+    @media (min-width: 640px) { .app-shell { padding: 0 16px; } }
+    @media (min-width: 1024px) { .app-shell { padding: 0 24px; } }
+
+    main {
+      padding-top: 14px;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      min-width: 0;
+      max-width: 100%;
+    }
+    @media (min-width: 960px) {
+      main { padding-bottom: 40px; }
+    }
+
+    .card, .grid-2 > *, .kpi-grid > *, .auto-grid > *, .stack > *, .row-wrap > *, .row-between > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .wrap-text, .card, p, h1, h2, h3, h4, pre, li {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 56px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--grad-brand);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+      background: var(--grad-brand);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--surface-3); transform: translateY(-1px); }
+
+    @media (max-width: 360px) {
+      .app-shell { padding: 0 8px; }
+      .header-actions { gap: 3px; }
+      .icon-btn { width: 30px; height: 30px; border-radius: 9px; }
+      .brand-icon { width: 29px; height: 29px; }
+      .brand-title { font-size: 0.94rem; }
+    }
+
+    /* Desktop Pill Navigation */
+    .desktop-nav {
+      display: none;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px 0 10px;
+    }
+    @media (min-width: 960px) {
+      .desktop-nav { display: flex; }
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav-pill:hover { color: var(--text); border-color: var(--violet); }
+    .nav-pill.active {
+      background: var(--grad-brand);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(109, 40, 217, 0.35);
+    }
+
+    /* Mobile Bottom Navigation */
+    .mobile-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -6px 24px rgba(14, 8, 28, 0.25);
+    }
+    @media (min-width: 960px) {
+      .mobile-nav { display: none; }
+    }
+
+    .mob-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      color: var(--muted);
+      font-size: 0.65rem;
+      font-weight: 700;
+      border-radius: 10px;
+      min-width: 0;
+    }
+    .mob-btn.active { color: var(--violet); }
+    .mob-btn .mob-ico {
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+    }
+    .mob-btn.active .mob-ico {
+      background: var(--grad-soft);
+      color: var(--fuchsia);
+    }
+
+    /* Cards & Layouts */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      width: 100%;
+    }
+    @media (min-width: 640px) {
+      .card { padding: 18px; border-radius: 20px; }
+    }
+
+    .hero-card {
+      background: var(--grad-brand);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 20px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      width: 100%;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      top: -70px;
+      right: -50px;
+      pointer-events: none;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; width: 100%; min-width: 0; }
+    .row-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 100%; }
+    .row-between { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; max-width: 100%; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      width: 100%;
+    }
+    @media (min-width: 760px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    @media (min-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .auto-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+      margin-top: 12px;
+    }
+
+    .cd-box {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      backdrop-filter: blur(6px);
+      min-width: 0;
+    }
+    .cd-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1rem, 4.2vw, 1.55rem);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .cd-lbl {
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    /* Typography helpers */
+    .sec-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+    .kpi-val {
+      font-size: clamp(1.15rem, 3.8vw, 1.45rem);
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.78rem; }
+    .xs { font-size: 0.7rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      max-width: 100%;
+      white-space: normal;
+      text-align: center;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--grad-brand); color: #fff; box-shadow: 0 4px 14px rgba(109, 40, 217, 0.3); }
+    .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-soft:hover { background: var(--surface-3); }
+    .btn-white { background: #fff; color: #5B21B6; }
+    .btn-emerald { background: rgba(16, 185, 129, 0.16); color: #10B981; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .btn-rose { background: rgba(244, 63, 94, 0.14); color: #F43F5E; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .btn-amber { background: rgba(245, 158, 11, 0.16); color: #D97706; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .btn-sm { padding: 6px 10px; font-size: 0.74rem; border-radius: 10px; }
+
+    /* Form Controls */
+    .input, .select, .textarea {
+      width: 100%;
+      max-width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.18);
+    }
+    .label {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    /* Badges & Chips */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: all 0.15s ease;
+      max-width: 100%;
+    }
+    .chip.active {
+      background: var(--grad-brand);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      max-width: 100%;
+    }
+    .seg-btn {
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--violet);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Progress Bars */
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--grad-brand);
+      transition: width 0.35s ease;
+    }
+
+    /* Chart.js STRICT Zero-Overflow Wrapper */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 100%;
+      height: 240px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    @media (min-width: 768px) {
+      .chart-wrap { height: 270px; }
+    }
+
+    /* Table Safe Scroll Wrapper */
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      min-width: 480px;
+    }
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      background: var(--surface-2);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    /* Heatmap 7-Column Responsive Grid */
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+    }
+    .hm-head {
+      text-align: center;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 2px;
+    }
+    .hm-cell {
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      min-width: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      font-size: clamp(0.62rem, 2.4vw, 0.8rem);
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.1s ease, border-color 0.1s ease;
+    }
+    .hm-cell:hover { transform: scale(1.06); border-color: var(--fuchsia); }
+    .hm-0 { background: var(--hm-0); color: var(--muted); }
+    .hm-1 { background: var(--hm-1); color: #fff; }
+    .hm-2 { background: var(--hm-2); color: #fff; }
+    .hm-3 { background: var(--hm-3); color: #fff; }
+    .hm-4 { background: var(--hm-4); color: #fff; }
+    .hm-selected { border: 2px solid #F59E0B !important; }
+
+    /* Circular SVG Timer */
+    .timer-ring-box {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      margin: 0 auto;
+      display: grid;
+      place-items: center;
+      max-width: 100%;
+    }
+    .timer-ring-box svg {
+      transform: rotate(-90deg);
+      width: 190px;
+      height: 190px;
+    }
+    .timer-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+    }
+    .timer-clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .ring-glow { filter: drop-shadow(0 0 8px rgba(217, 70, 239, 0.5)); }
+
+    /* Subject Tile */
+    .subj-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      text-align: left;
+      width: 100%;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .subj-tile:hover { transform: translateY(-2px); border-color: var(--violet); }
+
+    /* Flashcard 3D Flip */
+    .fc-scene {
+      perspective: 1000px;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 230px;
+    }
+    .fc-card {
+      position: relative;
+      width: 100%;
+      min-height: 230px;
+      transform-style: preserve-3d;
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .fc-card.flipped { transform: rotateY(180deg); }
+    .fc-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow-y: auto;
+      overflow-wrap: anywhere;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+    }
+    .fc-front { background: var(--surface); }
+    .fc-back {
+      background: var(--grad-brand);
+      color: #fff;
+      transform: rotateY(180deg);
+      border-color: transparent;
+    }
+
+    /* Timeline Feed */
+    .tl-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      width: 100%;
+    }
+    .tl-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Accordion */
+    .acc-item {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--surface);
+      width: 100%;
+    }
+    .acc-head {
+      width: 100%;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      background: var(--surface);
+    }
+    .acc-body {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .subtopic-row {
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Modals & Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(10, 5, 22, 0.65);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      width: min(calc(100vw - 24px), 680px);
+      max-height: 90dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      animation: fadeUp 0.2s ease-out;
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(10, 5, 22, 0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet-panel {
+      width: 100%;
+      max-width: 560px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid var(--border);
+      padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+      animation: slideUp 0.22s ease-out;
+    }
+
+    /* Toast */
+    .toast-host {
+      position: fixed;
+      top: 66px;
+      right: 12px;
+      left: 12px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      max-width: min(360px, 100%);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+      animation: fadeUp 0.2s ease-out;
+    }
+    .toast-success { background: #059669; }
+    .toast-error { background: #E11D48; }
+    .toast-info { background: #6D28D9; }
+    .toast-warning { background: #D97706; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .tab-view { display: none; animation: fadeUp 0.2s ease-out; }
+    .tab-view.active { display: block; }
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .essay-preview {
+      max-width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+      margin-top: 8px;
+    }
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      transition: all 0.12s ease;
+    }
+    .quiz-opt:hover { border-color: var(--violet); }
+    .quiz-opt.selected { border-color: var(--violet); background: rgba(139, 92, 246, 0.14); font-weight: 700; }
+    .quiz-opt.correct { border-color: #10B981; background: rgba(16, 185, 129, 0.16); color: #10B981; font-weight: 700; }
+    .quiz-opt.wrong { border-color: #F43F5E; background: rgba(244, 63, 94, 0.16); color: #F43F5E; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="top-header">
+    <div class="app-shell">
+      <div class="header-inner">
+        <div class="brand" onclick="switchTab('hoje')" style="cursor:pointer;">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="22" height="22">
+              <path d="M22 74 V26 L50 56 L78 26 V74" stroke="white" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+            </svg>
+          </div>
+          <span class="brand-title">Mentorix</span>
+        </div>
+
+        <div class="header-actions">
+          <button class="icon-btn" id="btn-ai-config" onclick="openAiConfigModal()" title="Configurar IA (Google AI Studio)" aria-label="Configurar IA">
+            <i data-lucide="key-round" width="16" height="16"></i>
+          </button>
+          <button class="icon-btn" onclick="confirmLoadDemo()" title="Carregar Dados Demo" aria-label="Carregar Dados Demo">
+            <i data-lucide="sparkles" width="16" height="16"></i>
+          </button>
+          <button class="icon-btn" onclick="openInstallModal()" title="Atalho / Instalar no Tablet" aria-label="Atalho e Instalar">
+            <i data-lucide="smartphone" width="16" height="16"></i>
+          </button>
+          <button class="icon-btn" onclick="openBackupModal()" title="Backup JSON" aria-label="Backup JSON">
+            <i data-lucide="database" width="16" height="16"></i>
+          </button>
+          <button class="icon-btn" onclick="toggleTheme()" title="Alternar Modo Claro/Escuro" aria-label="Alternar tema">
+            <i id="theme-icon" data-lucide="sun" width="16" height="16"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation Pills -->
+      <nav class="desktop-nav" id="desktop-nav" aria-label="Navegação principal"></nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="app-shell">
+    <section id="tab-hoje" class="tab-view active"></section>
+    <section id="tab-timeline" class="tab-view"></section>
+    <section id="tab-editais" class="tab-view"></section>
+    <section id="tab-ciclo" class="tab-view"></section>
+    <section id="tab-questoes" class="tab-view"></section>
+    <section id="tab-erros" class="tab-view"></section>
+    <section id="tab-flashcards" class="tab-view"></section>
+    <section id="tab-redacoes" class="tab-view"></section>
+    <section id="tab-simulados" class="tab-view"></section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Navegação mobile">
+    <button class="mob-btn active" data-mob="hoje" onclick="switchTab('hoje')">
+      <span class="mob-ico"><i data-lucide="home" width="19" height="19"></i></span>
+      <span>Hoje</span>
+    </button>
+    <button class="mob-btn" data-mob="timeline" onclick="switchTab('timeline')">
+      <span class="mob-ico"><i data-lucide="bar-chart-3" width="19" height="19"></i></span>
+      <span>Tempo</span>
+    </button>
+    <button class="mob-btn" data-mob="editais" onclick="switchTab('editais')">
+      <span class="mob-ico"><i data-lucide="book-open-check" width="19" height="19"></i></span>
+      <span>Editais</span>
+    </button>
+    <button class="mob-btn" data-mob="questoes" onclick="switchTab('questoes')">
+      <span class="mob-ico"><i data-lucide="help-circle" width="19" height="19"></i></span>
+      <span>Questões</span>
+    </button>
+    <button class="mob-btn" data-mob="mais" onclick="openMoreSheet()">
+      <span class="mob-ico"><i data-lucide="grid" width="19" height="19"></i></span>
+      <span>Mais</span>
+    </button>
+  </nav>
+
+  <!-- Mobile "Mais" Bottom Sheet -->
+  <div id="more-sheet" class="sheet-backdrop" onclick="if(event.target===this) closeMoreSheet()">
+    <div class="sheet-panel">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 class="sec-title">Mais Módulos • Mentorix</h3>
+        <button class="icon-btn" onclick="closeMoreSheet()"><i data-lucide="x" width="17" height="17"></i></button>
+      </div>
+      <div class="auto-grid">
+        <button class="btn btn-soft" style="flex-direction:column; padding:14px 8px;" onclick="closeMoreSheet(); switchTab('ciclo')">
+          <i data-lucide="repeat" width="20" height="20" style="color:#8B5CF6"></i>
+          <span>Ciclo & Revisões</span>
+        </button>
+        <button class="btn btn-soft" style="flex-direction:column; padding:14px 8px;" onclick="closeMoreSheet(); switchTab('erros')">
+          <i data-lucide="alert-triangle" width="20" height="20" style="color:#F43F5E"></i>
+          <span>Caderno de Erros</span>
+        </button>
+        <button class="btn btn-soft" style="flex-direction:column; padding:14px 8px;" onclick="closeMoreSheet(); switchTab('flashcards')">
+          <i data-lucide="layers" width="20" height="20" style="color:#D946EF"></i>
+          <span>Flashcards</span>
+        </button>
+        <button class="btn btn-soft" style="flex-direction:column; padding:14px 8px;" onclick="closeMoreSheet(); switchTab('redacoes')">
+          <i data-lucide="pen-tool" width="20" height="20" style="color:#A855F7"></i>
+          <span>Redações</span>
+        </button>
+        <button class="btn btn-soft" style="flex-direction:column; padding:14px 8px;" onclick="closeMoreSheet(); switchTab('simulados')">
+          <i data-lucide="trophy" width="20" height="20" style="color:#10B981"></i>
+          <span>Simulados</span>
+        </button>
+        <button class="btn btn-soft" style="flex-direction:column; padding:14px 8px;" onclick="closeMoreSheet(); openAiConfigModal()">
+          <i data-lucide="key-round" width="20" height="20" style="color:#F59E0B"></i>
+          <span>Configurar IA</span>
+        </button>
+        <button class="btn btn-soft" style="flex-direction:column; padding:14px 8px;" onclick="closeMoreSheet(); openBackupModal()">
+          <i data-lucide="database" width="20" height="20" style="color:#06B6D4"></i>
+          <span>Backup JSON</span>
+        </button>
+        <button class="btn btn-soft" style="flex-direction:column; padding:14px 8px;" onclick="closeMoreSheet(); openInstallModal()">
+          <i data-lucide="smartphone" width="20" height="20" style="color:#6D28D9"></i>
+          <span>Atalho / Instalar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Modal -->
+  <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div id="modal-panel" class="modal-panel"></div>
+  </div>
+
+  <!-- Toast Host -->
+  <div id="toast-host" class="toast-host"></div>
+
+  <!-- Hidden file input for Backup JSON import -->
+  <input type="file" id="import-json-file" accept="application/json" style="display:none" onchange="handleImportJSON(event)" />
+
+  <script>
+    /* =====================================================================
+     * 1. CONSTANTES, CORES & CONFIGURAÇÕES
+     * ===================================================================== */
+    const STORAGE_KEY = 'mentorix_state_v1';
+    const AI_KEY_STORAGE = 'mentorix_gemini_api_key';
+    const AI_MODEL_STORAGE = 'mentorix_gemini_model';
+    const DEFAULT_AI_MODEL = 'gemini-2.5-flash';
+    const apiKey = ""; // Fallback opcional quando injetado pelo ambiente
+
+    const SUBJECT_COLORS = {
+      'Português': '#3B82F6',
+      'Direito Constitucional': '#8B5CF6',
+      'Direito Penal': '#EF4444',
+      'Processo Penal': '#F97316',
+      'Direito Processual Penal': '#F97316',
+      'Direito Administrativo': '#14B8A6',
+      'Raciocínio Lógico/Matemática': '#EAB308',
+      'Matemática / RLM': '#EAB308',
+      'Informática': '#06B6D4',
+      'Legislação Específica': '#EC4899',
+      'Legislação Extravagante': '#EC4899',
+      'Direitos Humanos': '#EC4899',
+      'História/Geografia': '#10B981',
+      'História e Geografia': '#10B981',
+      'Língua Estrangeira': '#F43F5E',
+      'Espanhol': '#F43F5E',
+      'Redação': '#A855F7',
+      'Criminologia/Medicina Legal': '#6366F1',
+      'Criminologia': '#6366F1',
+      'Contabilidade': '#10B981',
+      'Física': '#06B6D4',
+      'Química': '#8B5CF6',
+      'Biologia': '#10B981',
+    };
+
+    const COLOR_POOL = ['#8B5CF6', '#3B82F6', '#D946EF', '#10B981', '#F59E0B', '#EF4444', '#06B6D4', '#EC4899', '#14B8A6', '#6366F1'];
+
+    function getSubjectColor(name) {
+      if (!name) return '#8B5CF6';
+      if (SUBJECT_COLORS[name]) return SUBJECT_COLORS[name];
+      let h = 0;
+      for (let i = 0; i < name.length; i++) h = name.charCodeAt(i) + ((h << 5) - h);
+      return COLOR_POOL[Math.abs(h) % COLOR_POOL.length];
+    }
+
+    const MONTHS_PT = [
+      'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+      'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ];
+    const MONTHS_SHORT = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+    const WEEKDAYS_PT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+    const REVIEW_STAGES = [1, 7, 15, 30]; // dias
+
+    const NAV_TABS = [
+      { id: 'hoje', label: 'Hoje', icon: 'home' },
+      { id: 'timeline', label: 'Linha do Tempo', icon: 'bar-chart-3' },
+      { id: 'editais', label: 'Editais', icon: 'book-open-check' },
+      { id: 'ciclo', label: 'Ciclo & Revisões', icon: 'repeat' },
+      { id: 'questoes', label: 'Questões', icon: 'help-circle' },
+      { id: 'erros', label: 'Caderno de Erros', icon: 'alert-triangle' },
+      { id: 'flashcards', label: 'Flashcards', icon: 'layers' },
+      { id: 'redacoes', label: 'Redações', icon: 'pen-tool' },
+      { id: 'simulados', label: 'Simulados', icon: 'trophy' },
+    ];
+
+    /* =====================================================================
+     * 2. UTILITÁRIOS DE DATA, ESCAPE & UI
+     * ===================================================================== */
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escJs(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\r?\n/g, ' ');
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function addDaysISO(iso, days) {
+      const d = new Date(`${iso}T12:00:00`);
+      d.setDate(d.getDate() + days);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatMin(min) {
+      const total = Math.max(0, Math.round(Number(min) || 0));
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      if (h === 0) return `${m}min`;
+      if (m === 0) return `${h}h`;
+      return `${h}h ${m}m`;
+    }
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const hh = Math.floor(s / 3600);
+      const mm = Math.floor((s % 3600) / 60);
+      const ss = s % 60;
+      if (hh > 0) return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+      return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+    }
+
+    function getStoredApiKey() {
+      try {
+        return (localStorage.getItem(AI_KEY_STORAGE) || state.customApiKey || apiKey || '').trim();
+      } catch {
+        return (state.customApiKey || apiKey || '').trim();
+      }
+    }
+
+    function getStoredApiModel() {
+      try {
+        const raw = (localStorage.getItem(AI_MODEL_STORAGE) || state.customModel || DEFAULT_AI_MODEL).trim();
+        return raw.replace(/^models\//, '') || DEFAULT_AI_MODEL;
+      } catch {
+        return (state.customModel || DEFAULT_AI_MODEL).replace(/^models\//, '').trim() || DEFAULT_AI_MODEL;
+      }
+    }
+
+    function updateAiKeyBadge() {
+      const btn = document.getElementById('btn-ai-config');
+      if (!btn) return;
+      const hasKey = Boolean(getStoredApiKey());
+      btn.style.borderColor = hasKey ? '#10B981' : '#F59E0B';
+      btn.style.color = hasKey ? '#10B981' : '#F59E0B';
+      btn.title = hasKey
+        ? `IA configurada (${getStoredApiModel()}) — clique para editar`
+        : 'Configurar chave da IA (Google AI Studio)';
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      updateAiKeyBadge();
+    }
+
+    function showToast(msg, type = 'success') {
+      const host = document.getElementById('toast-host');
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`;
+      el.textContent = msg;
+      host.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
+    }
+
+    function openModal(html) {
+      document.getElementById('modal-panel').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.add('open');
+      refreshIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+    }
+
+    function openMoreSheet() {
+      document.getElementById('more-sheet').classList.add('open');
+      refreshIcons();
+    }
+
+    function closeMoreSheet() {
+      document.getElementById('more-sheet').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeModal(); closeMoreSheet(); }
+      if (e.key === ' ' && state.activeTab === 'flashcards' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        const fc = document.getElementById('active-fc-card');
+        if (fc) { e.preventDefault(); fc.classList.toggle('flipped'); }
+      }
+    });
+
+    const chartStore = {};
+    function destroyChart(key) {
+      if (chartStore[key]) {
+        chartStore[key].destroy();
+        delete chartStore[key];
+      }
+    }
+
+    /* =====================================================================
+     * 3. EDITAIS PRÉ-CARREGADOS (6 CONCURSOS COMPLETOS)
+     * ===================================================================== */
+    function mkSub(title) {
+      return { id: uid('st'), title, watched: false, questions: 0, correct: 0, mastery: 'Iniciante' };
+    }
+
+    function buildDefaultEditais() {
+      return [
+        {
+          id: 'pmpe_cfo',
+          name: 'PMPE - CFO (Oficial)',
+          banca: 'Instituto AOCP',
+          subjects: [
+            { name: 'Português', subtopics: ['Compreensão e Interpretação de Textos', 'Tipologia e Gêneros Textuais', 'Coesão e Coerência', 'Morfossintaxe Completa', 'Concordância Verbal e Nominal', 'Regência e Crase', 'Pontuação e Reescrita'].map(mkSub) },
+            { name: 'Direito Constitucional', subtopics: ['Princípios Fundamentais', 'Direitos e Garantias Fundamentais (Art. 5º)', 'Organização do Estado e Poderes', 'Administração Pública na CF/88', 'Segurança Pública (Art. 144)'].map(mkSub) },
+            { name: 'Direito Administrativo', subtopics: ['Princípios da Adm. Pública', 'Atos Administrativos', 'Poderes Administrativos', 'Agentes Públicos', 'Responsabilidade Civil do Estado', 'Licitações (Lei 14.133/21)'].map(mkSub) },
+            { name: 'Direito Penal', subtopics: ['Aplicação da Lei Penal', 'Teoria do Crime', 'Crimes contra a Pessoa', 'Crimes contra o Patrimônio', 'Crimes contra a Administração Pública'].map(mkSub) },
+            { name: 'Processo Penal', subtopics: ['Inquérito Policial', 'Ação Penal', 'Prisões e Liberdade Provisória', 'Provas no Processo Penal', 'Competência'].map(mkSub) },
+            { name: 'Espanhol', subtopics: ['Compreensão de Textos', 'Vocabulário e Falsos Cognatos', 'Tempos Verbais e Conectivos'].map(mkSub) },
+            { name: 'Redação', subtopics: ['Dissertação Argumentativa de Alto Nível', 'Temas de Segurança Pública e Cidadania'].map(mkSub) },
+          ]
+        },
+        {
+          id: 'pmpe_soldado',
+          name: 'PMPE - Soldado',
+          banca: 'Instituto AOCP',
+          subjects: [
+            { name: 'Português', subtopics: ['Interpretação de Textos', 'Ortografia e Acentuação', 'Classes de Palavras', 'Concordância Verbal e Nominal', 'Regência e Crase', 'Pontuação'].map(mkSub) },
+            { name: 'História/Geografia', subtopics: ['História de Pernambuco Colonial e Imperial', 'Revoluções Pernambucanas', 'Geografia Física de Pernambuco', 'Aspectos Econômicos e Urbanos de PE'].map(mkSub) },
+            { name: 'Raciocínio Lógico/Matemática', subtopics: ['Proposições e Tabela-Verdade', 'Equivalências e Negações', 'Diagramas Lógicos', 'Razão, Proporção e Porcentagem', 'Análise Combinatória e Probabilidade'].map(mkSub) },
+            { name: 'Informática', subtopics: ['Windows e Linux', 'Editor de Textos e Planilhas', 'Redes e Internet', 'Segurança da Informação'].map(mkSub) },
+            { name: 'Direito Constitucional', subtopics: ['Princípios Fundamentais', 'Art. 5º — Direitos Individuais', 'Direitos Sociais e Nacionalidade', 'Segurança Pública (Art. 144)'].map(mkSub) },
+            { name: 'Legislação Extravagante', subtopics: ['ECA', 'Lei Maria da Penha', 'Estatuto do Desarmamento', 'Lei de Drogas', 'Abuso de Autoridade'].map(mkSub) },
+            { name: 'Redação', subtopics: ['Estrutura Dissertativo-Argumentativa', 'Tese, Argumentação e Proposta de Intervenção'].map(mkSub) },
+          ]
+        },
+        {
+          id: 'pmal_soldado',
+          name: 'PMAL - Soldado',
+          banca: 'CESPE/Cebraspe',
+          subjects: [
+            { name: 'Português', subtopics: ['Compreensão e Interpretação', 'Reescrita de Frases (Cebraspe)', 'Sintaxe e Pontuação', 'Crase e Regência'].map(mkSub) },
+            { name: 'História/Geografia', subtopics: ['História de Alagoas e Quilombo dos Palmares', 'Geografia de Alagoas (Relevo, Clima e Economia)'].map(mkSub) },
+            { name: 'Raciocínio Lógico/Matemática', subtopics: ['Conjuntos e Funções', 'Porcentagem e Juros', 'Lógica Proposicional'].map(mkSub) },
+            { name: 'Informática', subtopics: ['Sistemas Operacionais', 'Navegadores e E-mail', 'Malwares e Segurança Digital'].map(mkSub) },
+            { name: 'Direito Constitucional', subtopics: ['Direitos Fundamentais', 'Segurança Pública'].map(mkSub) },
+            { name: 'Direito Administrativo', subtopics: ['Regime Jurídico-Administrativo', 'Atos e Poderes', 'Improbidade Administrativa'].map(mkSub) },
+            { name: 'Direito Penal', subtopics: ['Teoria Geral do Delito', 'Crimes em Espécie'].map(mkSub) },
+          ]
+        },
+        {
+          id: 'pcpe_agente',
+          name: 'PCPE - Agente e Escrivão',
+          banca: 'CESPE/Cebraspe',
+          subjects: [
+            { name: 'Português', subtopics: ['Interpretação e Inferência', 'Reescrita e Equivalência Semântica', 'Pontuação e Crase', 'Redação Oficial'].map(mkSub) },
+            { name: 'Informática', subtopics: ['Redes e Protocolos', 'Bancos de Dados e SQL', 'Segurança da Informação'].map(mkSub) },
+            { name: 'Raciocínio Lógico/Matemática', subtopics: ['Lógica Sentencial', 'Estatística Básica', 'Probabilidade'].map(mkSub) },
+            { name: 'Contabilidade', subtopics: ['Patrimônio e Equação Fundamental', 'Balanço Patrimonial', 'DRE e Escrituração'].map(mkSub) },
+            { name: 'Direito Constitucional', subtopics: ['Remédios Constitucionais', 'Segurança Pública', 'Poder Executivo'].map(mkSub) },
+            { name: 'Direito Administrativo', subtopics: ['Organização Administrativa', 'Atos, Poderes e Agentes', 'Licitações (Lei 14.133)'].map(mkSub) },
+            { name: 'Direito Penal', subtopics: ['Lei Penal no Tempo/Espaço', 'Fato Típico, Ilicitude e Culpabilidade', 'Crimes contra o Patrimônio e Adm. Pública'].map(mkSub) },
+            { name: 'Processo Penal', subtopics: ['Inquérito Policial', 'Provas e Cadeia de Custódia', 'Prisões e Cautelares'].map(mkSub) },
+            { name: 'Legislação Extravagante', subtopics: ['Organizações Criminosas', 'Interceptação Telefônica', 'Tortura e Hediondos', 'Lei de Drogas'].map(mkSub) },
+          ]
+        },
+        {
+          id: 'cbmpe_soldado',
+          name: 'CBMPE - Soldado',
+          banca: 'Instituto AOCP',
+          subjects: [
+            { name: 'Português', subtopics: ['Interpretação de Textos', 'Ortografia e Acentuação', 'Concordância e Regência'].map(mkSub) },
+            { name: 'Raciocínio Lógico/Matemática', subtopics: ['Razão e Proporção', 'Geometria Plana e Espacial', 'Funções'].map(mkSub) },
+            { name: 'Física', subtopics: ['Cinemática e Dinâmica', 'Trabalho e Energia', 'Termologia e Hidrostática'].map(mkSub) },
+            { name: 'Química', subtopics: ['Tabela Periódica e Ligações', 'Estequiometria', 'Soluções e pH'].map(mkSub) },
+            { name: 'Biologia', subtopics: ['Citologia', 'Fisiologia Humana e Primeiros Socorros', 'Ecologia'].map(mkSub) },
+            { name: 'Direito Constitucional', subtopics: ['Direitos Fundamentais', 'Segurança Pública e Bombeiros'].map(mkSub) },
+          ]
+        },
+        {
+          id: 'pppe_penal',
+          name: 'PPPE - Policial Penal',
+          banca: 'CESPE/Cebraspe',
+          subjects: [
+            { name: 'Português', subtopics: ['Compreensão e Interpretação', 'Morfossintaxe e Pontuação', 'Reescrita de Frases'].map(mkSub) },
+            { name: 'Informática', subtopics: ['Redes e Internet', 'Segurança da Informação', 'Suíte Office'].map(mkSub) },
+            { name: 'Direito Constitucional', subtopics: ['Art. 5º e Garantias Individuais', 'Polícias Penais na CF/88'].map(mkSub) },
+            { name: 'Direito Penal', subtopics: ['Teoria do Crime', 'Penas e Execução', 'Crimes contra a Adm. Pública'].map(mkSub) },
+            { name: 'Processo Penal', subtopics: ['Inquérito Policial', 'Prisão em Flagrante e Preventiva'].map(mkSub) },
+            { name: 'Legislação Extravagante', subtopics: ['Lei de Execução Penal (LEP)', 'Lei de Tortura', 'Crimes Hediondos', 'Regras de Mandela'].map(mkSub) },
+          ]
+        }
+      ];
+    }
+
+    /* =====================================================================
+     * 4. ESTADO GLOBAL & PERSISTÊNCIA (localStorage)
+     * ===================================================================== */
+    function defaultState() {
+      return {
+        theme: 'dark',
+        activeTab: 'hoje',
+        dailyGoalMin: 240,
+        customApiKey: '',
+        customModel: '',
+        examTarget: {
+          name: 'PMPE - CFO',
+          date: addDaysISO(todayISO(), 95),
+        },
+        sessions: [],
+        editais: buildDefaultEditais(),
+        activeEditalId: 'pmpe_cfo',
+        cycle: {
+          weights: {},
+          pointer: 0,
+          completedBlocks: [],
+        },
+        reviews: [],
+        errors: [],
+        flashcards: [],
+        essays: [],
+        simulados: [],
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          examTarget: { ...defaultState().examTarget, ...(parsed.examTarget || {}) },
+          cycle: { ...defaultState().cycle, ...(parsed.cycle || {}) },
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save error:', e);
+      }
+    }
+
+    // Estado efêmero de UI
+    let ui = {
+      timerMode: '50_10',
+      timerPhase: 'foco',
+      timerRunning: false,
+      timerSeconds: 50 * 60,
+      timerElapsedSec: 0,
+      timerSubject: 'Português',
+      timerSubtopic: '',
+      timerInterval: null,
+
+      tlMode: 'dia',
+      tlDate: todayISO(),
+      tlYear: new Date().getFullYear(),
+      tlMonth: new Date().getMonth(),
+
+      edSearch: '',
+      edSubject: 'all',
+      edStatus: 'all',
+      edOpenAcc: {},
+
+      revFilter: 'pendentes',
+
+      quiz: null,
+
+      errSearch: '',
+      errSubject: 'all',
+      errReason: 'all',
+      errStatus: 'all',
+
+      fcSubject: 'all',
+      fcOnlyDue: false,
+      fcIndex: 0,
+
+      essayImgBase64: null,
+      essayImgMime: null,
+      essayImgPreview: null,
+
+      simRunning: false,
+      simSecondsLeft: 4 * 3600,
+      simInterval: null,
+      simConfig: { title: 'Simulado Completo', banca: 'CESPE/Cebraspe', total: 60, durationMin: 240 },
+    };
+
+    /* =====================================================================
+     * 5. INTEGRAÇÃO GEMINI API (GOOGLE AI STUDIO) COM FALLBACK LOCAL
+     * ===================================================================== */
+    async function callGeminiAPI(promptText, schema = null, imageBase64 = null, imageMime = null) {
+      const key = getStoredApiKey();
+      if (!key) throw new Error('NO_KEY');
+
+      const model = getStoredApiModel();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const parts = [{ text: promptText }];
+      if (imageBase64 && imageMime) {
+        parts.push({ inlineData: { mimeType: imageMime, data: imageBase64 } });
+      }
+      const body = { contents: [{ role: 'user', parts }] };
+      if (schema) {
+        body.generationConfig = { responseMimeType: 'application/json', responseSchema: schema };
+      }
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        const apiMsg = errData?.error?.message || '';
+        const err = new Error(`HTTP_${res.status}${apiMsg ? ': ' + apiMsg : ''}`);
+        err.status = res.status;
+        throw err;
+      }
+      const data = await res.json();
+      let text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('EMPTY');
+      if (schema) {
+        text = text.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
+        return JSON.parse(text);
+      }
+      return text;
+    }
+
+    function aiFallbackMessage(err, fallbackLabel) {
+      if (err?.message === 'NO_KEY') {
+        return `Configure sua chave no ícone de chave no topo para usar a IA online (${fallbackLabel}).`;
+      }
+      if (err?.status === 404) {
+        return `Modelo Gemini não encontrado (erro 404). Atualize o ID do modelo no ícone de chave (${fallbackLabel}).`;
+      }
+      if (err?.status === 400 || err?.status === 403) {
+        return `Chave de API inválida ou sem permissão (${fallbackLabel}).`;
+      }
+      return `Sem conexão com a IA no momento (${fallbackLabel}).`;
+    }
+
+    /* =====================================================================
+     * 6. TEMA, PWA SERVICE WORKER & NAVEGAÇÃO
+     * ===================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0E081C' : '#6D28D9');
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.setAttribute('data-lucide', state.theme === 'dark' ? 'sun' : 'moon');
+      refreshIcons();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      renderActiveTab();
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) btn.style.display = 'inline-flex';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      showToast('Mentorix instalado na tela inicial!');
+    });
+
+    function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+        return;
+      }
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then((reg) => {
+          if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        })
+        .catch((err) => {
+          console.warn('Service Worker não registrado:', err);
+        });
+    }
+
+    function renderNav() {
+      const dNav = document.getElementById('desktop-nav');
+      dNav.innerHTML = NAV_TABS.map(t => `
+        <button class="nav-pill ${state.activeTab === t.id ? 'active' : ''}" onclick="switchTab('${t.id}')">
+          <i data-lucide="${t.icon}" width="15" height="15"></i>
+          <span>${t.label}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.mob-btn').forEach(btn => {
+        const id = btn.dataset.mob;
+        const moreIds = ['ciclo', 'erros', 'flashcards', 'redacoes', 'simulados'];
+        const isActive = (id === state.activeTab) || (id === 'mais' && moreIds.includes(state.activeTab));
+        btn.classList.toggle('active', isActive);
+      });
+      refreshIcons();
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      document.querySelectorAll('.tab-view').forEach(el => {
+        el.classList.toggle('active', el.id === `tab-${tabId}`);
+      });
+      renderNav();
+      renderActiveTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderActiveTab() {
+      const t = state.activeTab;
+      if (t === 'hoje') renderHoje();
+      else if (t === 'timeline') renderTimeline();
+      else if (t === 'editais') renderEditais();
+      else if (t === 'ciclo') renderCiclo();
+      else if (t === 'questoes') renderQuestoes();
+      else if (t === 'erros') renderErros();
+      else if (t === 'flashcards') renderFlashcards();
+      else if (t === 'redacoes') renderRedacoes();
+      else if (t === 'simulados') renderSimulados();
+      refreshIcons();
+    }
+
+    function getActiveEdital() {
+      return state.editais.find(e => e.id === state.activeEditalId) || state.editais[0];
+    }
+
+    function getActiveSubjects() {
+      const ed = getActiveEdital();
+      return ed ? ed.subjects.map(s => s.name) : Object.keys(SUBJECT_COLORS).slice(0, 8);
+    }
+
+    function computeStreak() {
+      const days = new Set(state.sessions.map(s => s.date));
+      let streak = 0;
+      let cur = todayISO();
+      for (let i = 0; i < 365; i++) {
+        if (days.has(cur)) streak++;
+        else if (i > 0) break;
+        cur = addDaysISO(cur, -1);
+      }
+      return streak;
+    }
+
+    function scheduleSpacedReview(subject, subtopic, baseDate = todayISO()) {
+      const exists = state.reviews.find(r => !r.completed && r.subject === subject && r.subtopic === subtopic);
+      if (exists) return false;
+      state.reviews.unshift({
+        id: uid('rev'),
+        subject,
+        subtopic,
+        stageIndex: 0,
+        dueDate: addDaysISO(baseDate, REVIEW_STAGES[0]),
+        completed: false,
+        history: [],
+      });
+      return true;
+    }
+
+    /* =====================================================================
+     * 7. CONTAGEM REGRESSIVA DA PROVA (AO VIVO)
+     * ===================================================================== */
+    function getCountdownParts() {
+      const target = new Date(`${state.examTarget.date}T08:00:00`);
+      const diff = Math.max(0, target.getTime() - Date.now());
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor((diff % 86400000) / 3600000);
+      const mins = Math.floor((diff % 3600000) / 60000);
+      const secs = Math.floor((diff % 60000) / 1000);
+      return { days, hours, mins, secs };
+    }
+
+    setInterval(() => {
+      const p = getCountdownParts();
+      const d = document.getElementById('cd-days');
+      const h = document.getElementById('cd-hours');
+      const m = document.getElementById('cd-mins');
+      const s = document.getElementById('cd-secs');
+      if (d) d.textContent = String(p.days);
+      if (h) h.textContent = String(p.hours).padStart(2, '0');
+      if (m) m.textContent = String(p.mins).padStart(2, '0');
+      if (s) s.textContent = String(p.secs).padStart(2, '0');
+    }, 1000);
+
+    function openExamTargetModal() {
+      openModal(`
+        <div class="row-between" style="margin-bottom:14px;">
+          <h3 class="sec-title"><i data-lucide="calendar-heart" width="18" height="18" style="color:var(--violet)"></i> Editar Concurso-Alvo</h3>
+          <button class="icon-btn" onclick="closeModal()"><i data-lucide="x" width="16" height="16"></i></button>
+        </div>
+        <form onsubmit="saveExamTarget(event)" class="stack">
+          <div>
+            <label class="label">Nome do Concurso / Cargo</label>
+            <input class="input" name="name" required value="${escapeHtml(state.examTarget.name)}" placeholder="Ex: PMPE - CFO" />
+          </div>
+          <div>
+            <label class="label">Data da Prova</label>
+            <input class="input" type="date" name="date" required value="${escapeHtml(state.examTarget.date)}" />
+          </div>
+          <div>
+            <label class="label">Meta Diária (minutos)</label>
+            <input class="input" type="number" name="goalMin" min="15" max="960" required value="${state.dailyGoalMin}" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Salvar Metas</button>
+        </form>
+      `);
+    }
+
+    function saveExamTarget(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.examTarget = { name: fd.get('name').trim(), date: fd.get('date') };
+      state.dailyGoalMin = Number(fd.get('goalMin')) || 240;
+      saveState();
+      closeModal();
+      showToast('Concurso-alvo e meta diária atualizados!');
+      renderActiveTab();
+    }
+
+    /* =====================================================================
+     * 8. ABA 1: HOJE
+     * ===================================================================== */
+    function getCycleSequence() {
+      const subjects = getActiveSubjects();
+      const seq = [];
+      let maxW = 1;
+      subjects.forEach(s => {
+        const w = Math.max(1, Math.min(5, Number(state.cycle.weights[s]?.weight || 2)));
+        if (w > maxW) maxW = w;
+      });
+      for (let round = 0; round < maxW; round++) {
+        subjects.forEach(s => {
+          const w = Math.max(1, Math.min(5, Number(state.cycle.weights[s]?.weight || 2)));
+          if (w > round) {
+            seq.push({ subject: s, blockMin: Number(state.cycle.weights[s]?.blockMin || 50) });
+          }
+        });
+      }
+      return seq;
+    }
+
+    function renderHoje() {
+      const today = todayISO();
+      const todaySessions = state.sessions.filter(s => s.date === today).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      const todayMin = todaySessions.reduce((acc, s) => acc + Number(s.durationMin || 0), 0);
+      const todayQ = todaySessions.reduce((acc, s) => acc + Number(s.questions || 0), 0);
+      const todayC = todaySessions.reduce((acc, s) => acc + Number(s.correct || 0), 0);
+      const todayAcc = todayQ ? Math.round((todayC / todayQ) * 100) : 0;
+      const goalPct = Math.min(100, Math.round((todayMin / (state.dailyGoalMin || 240)) * 100));
+      const streak = computeStreak();
+      const dueRevs = state.reviews.filter(r => !r.completed && r.dueDate <= today);
+      const cd = getCountdownParts();
+      const ed = getActiveEdital();
+      const subjects = getActiveSubjects();
+      const seq = getCycleSequence();
+      const nextBlock = seq.length ? seq[state.cycle.pointer % seq.length] : null;
+
+      const radius = 82;
+      const circumference = 2 * Math.PI * radius;
+      const totalBlockSec = ui.timerMode === '25_5'
+        ? (ui.timerPhase === 'foco' ? 25 * 60 : 5 * 60)
+        : ui.timerMode === '50_10'
+          ? (ui.timerPhase === 'foco' ? 50 * 60 : 10 * 60)
+          : 3600;
+      const ringProgress = ui.timerMode === 'livre'
+        ? ((ui.timerSeconds % 3600) / 3600)
+        : (1 - ui.timerSeconds / totalBlockSec);
+      const dashOffset = circumference * (1 - Math.max(0, Math.min(1, ringProgress)));
+
+      document.getElementById('tab-hoje').innerHTML = `
+        <div class="stack">
+          <div class="hero-card">
+            <div class="row-between">
+              <div>
+                <div class="xs" style="opacity:0.88; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">Foco na Aprovação</div>
+                <h1 style="margin:2px 0 0; font-size:clamp(1.25rem, 4.5vw, 1.7rem); font-weight:800;">${escapeHtml(state.examTarget.name)}</h1>
+              </div>
+              <button class="btn btn-white btn-sm" onclick="openExamTargetModal()">
+                <i data-lucide="calendar" width="14" height="14"></i>
+                <span>Editar Prova</span>
+              </button>
+            </div>
+            <div class="countdown-grid">
+              <div class="cd-box"><div id="cd-days" class="cd-num">${cd.days}</div><div class="cd-lbl">Dias</div></div>
+              <div class="cd-box"><div id="cd-hours" class="cd-num">${String(cd.hours).padStart(2, '0')}</div><div class="cd-lbl">Horas</div></div>
+              <div class="cd-box"><div id="cd-mins" class="cd-num">${String(cd.mins).padStart(2, '0')}</div><div class="cd-lbl">Min</div></div>
+              <div class="cd-box"><div id="cd-secs" class="cd-num">${String(cd.secs).padStart(2, '0')}</div><div class="cd-lbl">Seg</div></div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card">
+              <div class="xs muted" style="font-weight:700;">Tempo Hoje</div>
+              <div class="kpi-val" style="color:var(--violet); margin-top:4px;">${formatMin(todayMin)}</div>
+              <div class="xs muted" style="margin-bottom:6px;">Meta: ${formatMin(state.dailyGoalMin)} (${goalPct}%)</div>
+              <div class="progress-track"><div class="progress-fill" style="width:${goalPct}%"></div></div>
+            </div>
+            <div class="card">
+              <div class="xs muted" style="font-weight:700;">Ofensiva (Streak)</div>
+              <div class="kpi-val" style="color:#F59E0B; margin-top:4px;">${streak} ${streak === 1 ? 'dia' : 'dias'}</div>
+              <div class="xs muted" style="margin-top:4px;">Constância vence!</div>
+            </div>
+            <div class="card" style="cursor:pointer;" onclick="switchTab('ciclo')">
+              <div class="xs muted" style="font-weight:700;">Revisões Hoje</div>
+              <div class="kpi-val" style="color:${dueRevs.length ? '#F43F5E' : '#10B981'}; margin-top:4px;">${dueRevs.length}</div>
+              <div class="xs muted" style="margin-top:4px;">${dueRevs.length ? 'Toque para revisar' : 'Tudo em dia!'}</div>
+            </div>
+            <div class="card">
+              <div class="xs muted" style="font-weight:700;">Questões Hoje</div>
+              <div class="kpi-val" style="color:#10B981; margin-top:4px;">${todayQ}</div>
+              <div class="xs muted" style="margin-top:4px;">${todayQ ? `${todayAcc}% de acerto` : 'Nenhuma hoje'}</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card stack" style="align-items:center;">
+              <div class="row-between" style="width:100%;">
+                <h2 class="sec-title"><i data-lucide="timer" width="18" height="18" style="color:var(--fuchsia)"></i> Cronômetro / Pomodoro</h2>
+                <div class="seg-control">
+                  <button class="seg-btn ${ui.timerMode === '25_5' ? 'active' : ''}" onclick="setTimerMode('25_5')">25/5</button>
+                  <button class="seg-btn ${ui.timerMode === '50_10' ? 'active' : ''}" onclick="setTimerMode('50_10')">50/10</button>
+                  <button class="seg-btn ${ui.timerMode === 'livre' ? 'active' : ''}" onclick="setTimerMode('livre')">Livre</button>
+                </div>
+              </div>
+
+              <div class="timer-ring-box">
+                <svg viewBox="0 0 190 190">
+                  <defs>
+                    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#6D28D9" />
+                      <stop offset="55%" stop-color="#8B5CF6" />
+                      <stop offset="100%" stop-color="#D946EF" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="95" cy="95" r="${radius}" fill="none" stroke="var(--surface-3)" stroke-width="11" />
+                  <circle id="timer-ring-circle" class="ring-glow" cx="95" cy="95" r="${radius}" fill="none" stroke="url(#ringGrad)" stroke-width="11" stroke-linecap="round"
+                    stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" />
+                </svg>
+                <div class="timer-center">
+                  <div class="xs muted" style="text-transform:uppercase; font-weight:800;">${ui.timerMode === 'livre' ? 'Livre' : ui.timerPhase}</div>
+                  <div id="timer-clock-el" class="timer-clock">${formatClock(ui.timerSeconds)}</div>
+                  <div class="xs" style="color:var(--violet); font-weight:700; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(ui.timerSubject)}</div>
+                </div>
+              </div>
+
+              <div class="grid-2" style="width:100%; gap:8px;">
+                <select class="select" onchange="ui.timerSubject=this.value; renderHoje();">
+                  ${subjects.map(s => `<option value="${escapeHtml(s)}" ${ui.timerSubject === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+                </select>
+                <input class="input" placeholder="Subassunto (opcional)" value="${escapeHtml(ui.timerSubtopic)}" oninput="ui.timerSubtopic=this.value" />
+              </div>
+
+              <div class="row-wrap" style="justify-content:center; width:100%;">
+                <button class="btn btn-primary" onclick="toggleTimer()">
+                  <i data-lucide="${ui.timerRunning ? 'pause' : 'play'}" width="16" height="16"></i>
+                  <span>${ui.timerRunning ? 'Pausar' : 'Iniciar'}</span>
+                </button>
+                <button class="btn btn-soft" onclick="resetTimer()">
+                  <i data-lucide="rotate-ccw" width="16" height="16"></i>
+                  <span>Resetar</span>
+                </button>
+                <button class="btn btn-emerald" onclick="saveTimerSession()">
+                  <i data-lucide="save" width="16" height="16"></i>
+                  <span>Salvar Sessão</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div class="card stack">
+                <div class="row-between">
+                  <h2 class="sec-title"><i data-lucide="repeat" width="18" height="18" style="color:var(--violet)"></i> Próxima do Ciclo</h2>
+                  <button class="btn btn-soft btn-sm" onclick="switchTab('ciclo')">Configurar</button>
+                </div>
+                ${nextBlock ? `
+                  <div style="padding:12px; border-radius:14px; background:var(--grad-soft); border:1px solid var(--border);">
+                    <div class="row-wrap">
+                      <span class="dot" style="background:${getSubjectColor(nextBlock.subject)}"></span>
+                      <strong style="font-size:1rem;">${escapeHtml(nextBlock.subject)}</strong>
+                      <span class="badge" style="background:var(--surface); color:var(--violet);">${nextBlock.blockMin} min</span>
+                    </div>
+                    <div class="row-wrap" style="margin-top:10px;">
+                      <button class="btn btn-primary btn-sm" onclick="sendToTimer('${escJs(nextBlock.subject)}', '', ${nextBlock.blockMin})">Estudar no Timer</button>
+                      <button class="btn btn-emerald btn-sm" onclick="completeCycleBlock()">Concluir Bloco</button>
+                    </div>
+                  </div>
+                ` : `<p class="small muted">Configure seu edital para ativar o ciclo.</p>`}
+              </div>
+
+              <div class="card stack">
+                <div class="row-between">
+                  <h2 class="sec-title"><i data-lucide="bell-ring" width="18" height="18" style="color:#F43F5E"></i> Revisões de Hoje</h2>
+                  <button class="btn btn-soft btn-sm" onclick="switchTab('ciclo')">Ver todas</button>
+                </div>
+                ${dueRevs.length === 0 ? `<p class="small muted">Nenhuma revisão pendente para hoje. Marque aulas como vistas na aba Editais para agendar automaticamente (24h/7d/15d/30d).</p>` : `
+                  <div class="stack" style="gap:8px;">
+                    ${dueRevs.slice(0, 3).map(r => `
+                      <div class="tl-item" style="align-items:center;">
+                        <span class="tl-dot" style="background:${getSubjectColor(r.subject)}; margin-top:0;"></span>
+                        <div style="flex:1; min-width:0;">
+                          <div class="small" style="font-weight:700;">${escapeHtml(r.subject)}</div>
+                          <div class="xs muted">${escapeHtml(r.subtopic)} • ${REVIEW_STAGES[r.stageIndex]}d</div>
+                        </div>
+                        <button class="btn btn-emerald btn-sm" onclick="completeReview('${r.id}')">Concluir</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <h2 class="sec-title"><i data-lucide="layout-grid" width="18" height="18" style="color:var(--violet)"></i> Matérias Clicáveis (${escapeHtml(ed?.name || '')})</h2>
+              <button class="btn btn-primary btn-sm" onclick="openQuickLogModal()">
+                <i data-lucide="plus" width="14" height="14"></i>
+                <span>Novo Registro</span>
+              </button>
+            </div>
+            <div class="auto-grid">
+              ${subjects.map(s => {
+                const subObj = ed?.subjects.find(x => x.name === s);
+                const totalSt = subObj ? subObj.subtopics.length : 0;
+                const doneSt = subObj ? subObj.subtopics.filter(st => st.watched).length : 0;
+                const col = getSubjectColor(s);
+                return `
+                  <button class="subj-tile" onclick="openQuickLogModal('${escJs(s)}')">
+                    <div class="row-between" style="width:100%;">
+                      <span class="dot" style="background:${col}"></span>
+                      <span class="xs muted" style="font-weight:700;">${doneSt}/${totalSt}</span>
+                    </div>
+                    <div class="small" style="font-weight:800; line-height:1.25;">${escapeHtml(s)}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <h2 class="sec-title"><i data-lucide="clock" width="18" height="18" style="color:#10B981"></i> Linha do Tempo de Hoje</h2>
+              <span class="badge" style="background:var(--surface-2); color:var(--text);">${todaySessions.length} sessão(ões)</span>
+            </div>
+            ${todaySessions.length === 0 ? `
+              <p class="small muted">Nenhum estudo registrado hoje ainda. Clique em uma matéria acima ou use o cronômetro!</p>
+            ` : `
+              <div class="stack" style="gap:8px;">
+                ${todaySessions.map(s => `
+                  <div class="tl-item">
+                    <span class="mono xs muted" style="padding-top:3px; flex-shrink:0;">${escapeHtml(s.time || '--:--')}</span>
+                    <span class="tl-dot" style="background:${getSubjectColor(s.subject)}"></span>
+                    <div style="flex:1; min-width:0;">
+                      <div class="row-wrap" style="gap:6px;">
+                        <strong class="small">${escapeHtml(s.subject)}</strong>
+                        <span class="badge" style="background:var(--surface); color:var(--violet);">${escapeHtml(s.type || 'Estudo')}</span>
+                        <span class="badge" style="background:rgba(16,185,129,0.16); color:#10B981;">${formatMin(s.durationMin)}</span>
+                        ${s.questions ? `<span class="badge" style="background:rgba(59,130,246,0.16); color:#3B82F6;">${s.correct}/${s.questions} Q</span>` : ''}
+                      </div>
+                      ${s.subtopic ? `<div class="xs muted" style="margin-top:2px;">${escapeHtml(s.subtopic)}</div>` : ''}
+                      ${s.notes ? `<div class="xs" style="margin-top:3px;">${escapeHtml(s.notes)}</div>` : ''}
+                    </div>
+                    <div class="row-wrap" style="gap:4px; flex-shrink:0;">
+                      <button class="icon-btn" style="width:28px; height:28px;" onclick="openQuickLogModal(null, '${s.id}')" title="Editar"><i data-lucide="pencil" width="13" height="13"></i></button>
+                      <button class="icon-btn" style="width:28px; height:28px; color:#F43F5E;" onclick="deleteSession('${s.id}')" title="Excluir"><i data-lucide="trash-2" width="13" height="13"></i></button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function setTimerMode(mode) {
+      ui.timerMode = mode;
+      resetTimer();
+    }
+
+    function sendToTimer(subject, subtopic = '', blockMin = null) {
+      ui.timerSubject = subject;
+      ui.timerSubtopic = subtopic;
+      if (blockMin === 25) ui.timerMode = '25_5';
+      else if (blockMin === 50) ui.timerMode = '50_10';
+      resetTimer();
+      switchTab('hoje');
+      showToast(`${subject} pronto no cronômetro!`, 'info');
+    }
+
+    function toggleTimer() {
+      if (ui.timerRunning) {
+        clearInterval(ui.timerInterval);
+        ui.timerRunning = false;
+      } else {
+        ui.timerRunning = true;
+        ui.timerInterval = setInterval(() => {
+          ui.timerElapsedSec++;
+          if (ui.timerMode === 'livre') {
+            ui.timerSeconds++;
+          } else {
+            if (ui.timerSeconds > 0) ui.timerSeconds--;
+            else {
+              clearInterval(ui.timerInterval);
+              ui.timerRunning = false;
+              showToast(ui.timerPhase === 'foco' ? 'Foco concluído! Hora da pausa.' : 'Pausa encerrada! Bora focar.', 'info');
+              ui.timerPhase = ui.timerPhase === 'foco' ? 'pausa' : 'foco';
+              ui.timerSeconds = ui.timerMode === '25_5'
+                ? (ui.timerPhase === 'foco' ? 25 * 60 : 5 * 60)
+                : (ui.timerPhase === 'foco' ? 50 * 60 : 10 * 60);
+              renderHoje();
+              return;
+            }
+          }
+          const el = document.getElementById('timer-clock-el');
+          if (el) el.textContent = formatClock(ui.timerSeconds);
+          const circle = document.getElementById('timer-ring-circle');
+          if (circle) {
+            const c = 2 * Math.PI * 82;
+            const total = ui.timerMode === '25_5' ? (ui.timerPhase === 'foco' ? 1500 : 300) : ui.timerMode === '50_10' ? (ui.timerPhase === 'foco' ? 3000 : 600) : 3600;
+            const prog = ui.timerMode === 'livre' ? ((ui.timerSeconds % 3600) / 3600) : (1 - ui.timerSeconds / total);
+            circle.setAttribute('stroke-dashoffset', String(c * (1 - Math.max(0, Math.min(1, prog)))));
+          }
+        }, 1000);
+      }
+      renderHoje();
+    }
+
+    function resetTimer() {
+      clearInterval(ui.timerInterval);
+      ui.timerRunning = false;
+      ui.timerPhase = 'foco';
+      ui.timerElapsedSec = 0;
+      ui.timerSeconds = ui.timerMode === '25_5' ? 25 * 60 : ui.timerMode === '50_10' ? 50 * 60 : 0;
+      if (state.activeTab === 'hoje') renderHoje();
+    }
+
+    function saveTimerSession() {
+      const mins = Math.max(1, Math.round(ui.timerElapsedSec / 60));
+      if (ui.timerElapsedSec < 30) {
+        showToast('Estude pelo menos 30 segundos para salvar a sessão.', 'warning');
+        return;
+      }
+      state.sessions.unshift({
+        id: uid('ses'),
+        date: todayISO(),
+        time: nowTimeStr(),
+        subject: ui.timerSubject || 'Português',
+        subtopic: ui.timerSubtopic || '',
+        durationMin: mins,
+        type: ui.timerMode === 'livre' ? 'Teoria' : 'Pomodoro',
+        questions: 0,
+        correct: 0,
+        notes: 'Registrado via cronômetro Mentorix',
+      });
+      if (ui.timerSubtopic) scheduleSpacedReview(ui.timerSubject, ui.timerSubtopic);
+      saveState();
+      resetTimer();
+      showToast(`Sessão de ${formatMin(mins)} salva na linha do tempo!`);
+    }
+
+    function openQuickLogModal(prefillSubject = null, editId = null) {
+      const existing = editId ? state.sessions.find(s => s.id === editId) : null;
+      const subjects = getActiveSubjects();
+      const selSub = existing ? existing.subject : (prefillSubject || subjects[0] || 'Português');
+      const ed = getActiveEdital();
+      const subObj = ed?.subjects.find(x => x.name === selSub);
+      const subtopics = subObj ? subObj.subtopics.map(x => x.title) : [];
+
+      openModal(`
+        <div class="row-between" style="margin-bottom:12px;">
+          <h3 class="sec-title">${existing ? 'Editar Registro' : 'Registrar Estudo'}</h3>
+          <button class="icon-btn" onclick="closeModal()"><i data-lucide="x" width="16" height="16"></i></button>
+        </div>
+        <form onsubmit="submitQuickLog(event, '${editId || ''}')" class="stack">
+          <div class="grid-2" style="gap:10px;">
+            <div><label class="label">Data</label><input class="input" type="date" name="date" required value="${existing ? existing.date : todayISO()}" /></div>
+            <div><label class="label">Horário</label><input class="input" type="time" name="time" required value="${existing ? existing.time : nowTimeStr()}" /></div>
+          </div>
+          <div>
+            <label class="label">Matéria</label>
+            <select class="select" name="subject" id="ql-subject" onchange="updateQuickLogSubtopics(this.value)">
+              ${subjects.map(s => `<option value="${escapeHtml(s)}" ${s === selSub ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="label">Subassunto</label>
+            <input class="input" name="subtopic" list="ql-subtopics-list" value="${escapeHtml(existing?.subtopic || '')}" placeholder="Escolha ou digite o subassunto" />
+            <datalist id="ql-subtopics-list">
+              ${subtopics.map(t => `<option value="${escapeHtml(t)}"></option>`).join('')}
+            </datalist>
+          </div>
+          <div class="grid-2" style="gap:10px;">
+            <div><label class="label">Duração (min)</label><input class="input" type="number" name="durationMin" min="1" max="960" required value="${existing ? existing.durationMin : 50}" /></div>
+            <div>
+              <label class="label">Tipo</label>
+              <select class="select" name="type">
+                ${['Teoria', 'Questões', 'Revisão', 'Lei Seca', 'Simulado', 'Redação'].map(t => `<option value="${t}" ${existing?.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="grid-2" style="gap:10px;">
+            <div><label class="label">Questões feitas</label><input class="input" type="number" name="questions" min="0" value="${existing ? existing.questions : 0}" /></div>
+            <div><label class="label">Acertos</label><input class="input" type="number" name="correct" min="0" value="${existing ? existing.correct : 0}" /></div>
+          </div>
+          <div>
+            <label class="label">Anotações</label>
+            <textarea class="textarea" rows="2" name="notes" placeholder="O que precisa reforçar?">${escapeHtml(existing?.notes || '')}</textarea>
+          </div>
+          ${!existing ? `
+            <label class="row-wrap small" style="cursor:pointer;">
+              <input type="checkbox" name="scheduleRev" checked style="accent-color:var(--violet);" />
+              <span>Agendar Revisão Espaçada automática (24h / 7d / 15d / 30d)</span>
+            </label>
+          ` : ''}
+          <button type="submit" class="btn btn-primary" style="width:100%;">${existing ? 'Salvar Alterações' : 'Adicionar à Linha do Tempo'}</button>
+        </form>
+      `);
+    }
+
+    function updateQuickLogSubtopics(subjectName) {
+      const ed = getActiveEdital();
+      const subObj = ed?.subjects.find(x => x.name === subjectName);
+      const dl = document.getElementById('ql-subtopics-list');
+      if (dl && subObj) {
+        dl.innerHTML = subObj.subtopics.map(t => `<option value="${escapeHtml(t.title)}"></option>`).join('');
+      }
+    }
+
+    function submitQuickLog(e, editId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const entry = {
+        id: editId || uid('ses'),
+        date: fd.get('date'),
+        time: fd.get('time'),
+        subject: fd.get('subject'),
+        subtopic: (fd.get('subtopic') || '').trim(),
+        durationMin: Number(fd.get('durationMin')) || 30,
+        type: fd.get('type'),
+        questions: Number(fd.get('questions')) || 0,
+        correct: Math.min(Number(fd.get('questions')) || 0, Number(fd.get('correct')) || 0),
+        notes: (fd.get('notes') || '').trim(),
+      };
+      if (editId) {
+        const idx = state.sessions.findIndex(s => s.id === editId);
+        if (idx >= 0) state.sessions[idx] = entry;
+        showToast('Registro atualizado!');
+      } else {
+        state.sessions.unshift(entry);
+        if (fd.get('scheduleRev') && entry.subtopic) {
+          scheduleSpacedReview(entry.subject, entry.subtopic, entry.date);
+        }
+        showToast('Estudo registrado!');
+      }
+      saveState();
+      closeModal();
+      renderActiveTab();
+    }
+
+    function deleteSession(id) {
+      state.sessions = state.sessions.filter(s => s.id !== id);
+      saveState();
+      showToast('Sessão removida.', 'info');
+      renderActiveTab();
+    }
+
+    /* =====================================================================
+     * 9. ABA 2: LINHA DO TEMPO (DIA, SEMANA, MÊS HEATMAP, ANO 12 MESES)
+     * ===================================================================== */
+    function renderTimeline() {
+      const isDark = state.theme === 'dark';
+      const tickColor = isDark ? '#B6A6DC' : '#65548A';
+      const gridColor = isDark ? 'rgba(182,166,220,0.12)' : 'rgba(101,84,138,0.12)';
+
+      let content = `
+        <div class="stack">
+          <div class="card row-between">
+            <div class="seg-control">
+              ${[['dia','Dia'],['semana','Semana'],['mes','Mês'],['ano','Ano']].map(([id, lbl]) => `
+                <button class="seg-btn ${ui.tlMode === id ? 'active' : ''}" onclick="ui.tlMode='${id}'; renderTimeline();">${lbl}</button>
+              `).join('')}
+            </div>
+            <button class="btn btn-soft btn-sm" onclick="ui.tlDate=todayISO(); ui.tlYear=new Date().getFullYear(); ui.tlMonth=new Date().getMonth(); renderTimeline();">Hoje</button>
+          </div>
+      `;
+
+      if (ui.tlMode === 'dia') {
+        const list = state.sessions.filter(s => s.date === ui.tlDate).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+        const mins = list.reduce((a, b) => a + Number(b.durationMin || 0), 0);
+        const qs = list.reduce((a, b) => a + Number(b.questions || 0), 0);
+        content += `
+          <div class="card stack">
+            <div class="row-between">
+              <div>
+                <div class="xs muted" style="font-weight:700;">Total em ${formatDateBR(ui.tlDate)}</div>
+                <div class="kpi-val" style="color:var(--violet);">${formatMin(mins)} <span class="small muted">• ${qs} Q</span></div>
+              </div>
+              <div class="row-wrap">
+                <button class="icon-btn" onclick="ui.tlDate=addDaysISO(ui.tlDate,-1); renderTimeline();"><i data-lucide="chevron-left" width="16" height="16"></i></button>
+                <input class="input" type="date" style="width:auto;" value="${ui.tlDate}" onchange="ui.tlDate=this.value; renderTimeline();" />
+                <button class="icon-btn" onclick="ui.tlDate=addDaysISO(ui.tlDate,1); renderTimeline();"><i data-lucide="chevron-right" width="16" height="16"></i></button>
+              </div>
+            </div>
+            ${list.length ? `<div class="chart-wrap"><canvas id="chart-tl-day"></canvas></div>` : `<p class="small muted">Sem registros neste dia.</p>`}
+            <div class="stack" style="gap:8px;">
+              ${list.map(s => `
+                <div class="tl-item">
+                  <span class="mono xs muted">${escapeHtml(s.time || '--:--')}</span>
+                  <span class="tl-dot" style="background:${getSubjectColor(s.subject)}"></span>
+                  <div style="flex:1; min-width:0;">
+                    <strong class="small">${escapeHtml(s.subject)}</strong>
+                    <div class="xs muted">${escapeHtml(s.subtopic || s.type)}</div>
+                  </div>
+                  <span class="badge" style="background:rgba(16,185,129,0.16); color:#10B981;">${formatMin(s.durationMin)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (ui.tlMode === 'semana') {
+        const ref = new Date(`${ui.tlDate}T12:00:00`);
+        const dow = (ref.getDay() + 6) % 7;
+        const start = new Date(ref);
+        start.setDate(ref.getDate() - dow);
+        const days = [];
+        let weekMin = 0;
+        const bySub = {};
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(start);
+          d.setDate(start.getDate() + i);
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const ds = state.sessions.filter(s => s.date === iso);
+          const m = ds.reduce((a, b) => a + Number(b.durationMin || 0), 0);
+          ds.forEach(s => { bySub[s.subject] = (bySub[s.subject] || 0) + Number(s.durationMin || 0); });
+          weekMin += m;
+          days.push({ lbl: WEEKDAYS_PT[i], iso, h: +(m / 60).toFixed(2) });
+        }
+        content += `
+          <div class="card stack">
+            <div class="row-between">
+              <div>
+                <div class="xs muted" style="font-weight:700;">Total na Semana</div>
+                <div class="kpi-val" style="color:var(--violet);">${formatMin(weekMin)} <span class="small muted">• média ${formatMin(weekMin / 7)}/dia</span></div>
+              </div>
+              <div class="row-wrap">
+                <button class="icon-btn" onclick="ui.tlDate=addDaysISO(ui.tlDate,-7); renderTimeline();"><i data-lucide="chevron-left" width="16" height="16"></i></button>
+                <button class="icon-btn" onclick="ui.tlDate=addDaysISO(ui.tlDate,7); renderTimeline();"><i data-lucide="chevron-right" width="16" height="16"></i></button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="chart-wrap"><canvas id="chart-tl-week"></canvas></div>
+              <div class="chart-wrap"><canvas id="chart-tl-week-donut"></canvas></div>
+            </div>
+          </div>
+        `;
+        setTimeout(() => {
+          destroyChart('tlWeek');
+          destroyChart('tlWeekDonut');
+          const c1 = document.getElementById('chart-tl-week');
+          if (c1) {
+            chartStore.tlWeek = new Chart(c1, {
+              type: 'bar',
+              data: {
+                labels: days.map(d => d.lbl),
+                datasets: [{ label: 'Horas', data: days.map(d => d.h), backgroundColor: ['#6D28D9','#7C3AED','#8B5CF6','#A855F7','#C084FC','#D946EF','#EC4899'], borderRadius: 8 }]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }, x: { grid: { display: false }, ticks: { color: tickColor } } }
+              }
+            });
+          }
+          const c2 = document.getElementById('chart-tl-week-donut');
+          const keys = Object.keys(bySub);
+          if (c2 && keys.length) {
+            chartStore.tlWeekDonut = new Chart(c2, {
+              type: 'doughnut',
+              data: { labels: keys, datasets: [{ data: keys.map(k => bySub[k]), backgroundColor: keys.map(getSubjectColor), borderWidth: 0 }] },
+              options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 10, font: { size: 11 } } } } }
+            });
+          }
+        }, 0);
+      } else if (ui.tlMode === 'mes') {
+        const y = ui.tlYear;
+        const m = ui.tlMonth;
+        const first = new Date(y, m, 1);
+        const offset = (first.getDay() + 6) % 7;
+        const dim = new Date(y, m + 1, 0).getDate();
+        let monthMin = 0;
+        const cells = [];
+        for (let i = 0; i < offset; i++) cells.push(`<div></div>`);
+        for (let d = 1; d <= dim; d++) {
+          const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const dm = state.sessions.filter(s => s.date === iso).reduce((a, b) => a + Number(b.durationMin || 0), 0);
+          monthMin += dm;
+          const h = dm / 60;
+          const lvl = h === 0 ? 0 : h < 1.5 ? 1 : h < 3 ? 2 : h < 5 ? 3 : 4;
+          const sel = ui.tlDate === iso ? 'hm-selected' : '';
+          cells.push(`<button class="hm-cell hm-${lvl} ${sel}" onclick="ui.tlDate='${iso}'; renderTimeline();" title="${formatDateBR(iso)}: ${formatMin(dm)}">${d}</button>`);
+        }
+        const daySelList = state.sessions.filter(s => s.date === ui.tlDate);
+        content += `
+          <div class="card stack">
+            <div class="row-between">
+              <div>
+                <div class="xs muted" style="font-weight:700;">${MONTHS_PT[m]} de ${y}</div>
+                <div class="kpi-val" style="color:var(--violet);">${formatMin(monthMin)}</div>
+              </div>
+              <div class="row-wrap">
+                <select class="select" style="width:auto;" onchange="ui.tlMonth=Number(this.value); renderTimeline();">
+                  ${MONTHS_PT.map((mn, idx) => `<option value="${idx}" ${idx === m ? 'selected' : ''}>${mn}</option>`).join('')}
+                </select>
+                <select class="select" style="width:auto;" onchange="ui.tlYear=Number(this.value); renderTimeline();">
+                  ${[2025, 2026, 2027].map(yr => `<option value="${yr}" ${yr === y ? 'selected' : ''}>${yr}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="heatmap-grid">
+              ${WEEKDAYS_PT.map(w => `<div class="hm-head">${w}</div>`).join('')}
+              ${cells.join('')}
+            </div>
+            <div class="row-wrap xs muted" style="justify-content:flex-end;">
+              <span>Menos</span>
+              <span style="width:12px;height:12px;border-radius:3px;background:var(--hm-0);"></span>
+              <span style="width:12px;height:12px;border-radius:3px;background:var(--hm-1);"></span>
+              <span style="width:12px;height:12px;border-radius:3px;background:var(--hm-2);"></span>
+              <span style="width:12px;height:12px;border-radius:3px;background:var(--hm-3);"></span>
+              <span style="width:12px;height:12px;border-radius:3px;background:var(--hm-4);"></span>
+              <span>Mais</span>
+            </div>
+            <div style="border-top:1px solid var(--border); padding-top:10px;">
+              <div class="small" style="font-weight:700; margin-bottom:6px;">Sessões em ${formatDateBR(ui.tlDate)} (${daySelList.length})</div>
+              ${daySelList.length === 0 ? `<p class="xs muted">Sem registros nesse dia.</p>` : daySelList.map(s => `
+                <div class="tl-item" style="margin-bottom:6px;">
+                  <span class="tl-dot" style="background:${getSubjectColor(s.subject)}"></span>
+                  <div style="flex:1; min-width:0;"><strong class="xs">${escapeHtml(s.subject)}</strong> <span class="xs muted">• ${escapeHtml(s.subtopic || s.type)}</span></div>
+                  <span class="badge" style="background:rgba(16,185,129,0.16); color:#10B981;">${formatMin(s.durationMin)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        const y = ui.tlYear;
+        const mRows = MONTHS_PT.map((name, idx) => {
+          const pref = `${y}-${String(idx + 1).padStart(2, '0')}`;
+          const ms = state.sessions.filter(s => s.date.startsWith(pref));
+          const mins = ms.reduce((a, b) => a + Number(b.durationMin || 0), 0);
+          const qs = ms.reduce((a, b) => a + Number(b.questions || 0), 0);
+          const days = new Set(ms.map(s => s.date)).size;
+          return { name, idx, mins, h: +(mins / 60).toFixed(1), qs, days };
+        });
+        const yearMin = mRows.reduce((a, b) => a + b.mins, 0);
+        const bySubY = {};
+        state.sessions.filter(s => s.date.startsWith(String(y))).forEach(s => {
+          bySubY[s.subject] = (bySubY[s.subject] || 0) + Number(s.durationMin || 0);
+        });
+        const topSubs = Object.entries(bySubY).sort((a, b) => b[1] - a[1]);
+
+        content += `
+          <div class="card stack">
+            <div class="row-between">
+              <div>
+                <div class="xs muted" style="font-weight:700;">Total no Ano (${y})</div>
+                <div class="kpi-val" style="color:var(--fuchsia);">${formatMin(yearMin)}</div>
+              </div>
+              <select class="select" style="width:auto;" onchange="ui.tlYear=Number(this.value); renderTimeline();">
+                ${[2025, 2026, 2027].map(yr => `<option value="${yr}" ${yr === y ? 'selected' : ''}>${yr}</option>`).join('')}
+              </select>
+            </div>
+            <div class="chart-wrap"><canvas id="chart-tl-year"></canvas></div>
+          </div>
+
+          <div class="card stack">
+            <h3 class="sec-title">Resumo Mensal — Janeiro a Dezembro (${y})</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Mês</th><th>Horas</th><th>Dias Ativos</th><th>Questões</th><th>Ação</th></tr></thead>
+                <tbody>
+                  ${mRows.map(r => `
+                    <tr>
+                      <td><strong>${r.name}</strong></td>
+                      <td class="mono">${r.h}h</td>
+                      <td>${r.days}d</td>
+                      <td>${r.qs}</td>
+                      <td><button class="btn btn-soft btn-sm" onclick="ui.tlMonth=${r.idx}; ui.tlMode='mes'; renderTimeline();">Ver mês</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          ${topSubs.length ? `
+            <div class="card stack">
+              <h3 class="sec-title">Ranking de Matérias em ${y}</h3>
+              <div class="stack" style="gap:8px;">
+                ${topSubs.slice(0, 6).map(([sub, min], i) => {
+                  const pct = yearMin ? Math.round((min / yearMin) * 100) : 0;
+                  return `
+                    <div>
+                      <div class="row-between xs" style="margin-bottom:3px;">
+                        <span><strong>#${i + 1} ${escapeHtml(sub)}</strong></span>
+                        <span class="mono">${formatMin(min)} (${pct}%)</span>
+                      </div>
+                      <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:${getSubjectColor(sub)};"></div></div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        setTimeout(() => {
+          destroyChart('tlYear');
+          const c = document.getElementById('chart-tl-year');
+          if (c) {
+            chartStore.tlYear = new Chart(c, {
+              type: 'bar',
+              data: {
+                labels: MONTHS_SHORT,
+                datasets: [{
+                  label: 'Horas',
+                  data: mRows.map(r => r.h),
+                  backgroundColor: ['#6D28D9','#7C3AED','#8B5CF6','#A855F7','#C084FC','#D946EF','#EC4899','#F43F5E','#8B5CF6','#7C3AED','#6D28D9','#D946EF'],
+                  borderRadius: 8,
+                }]
+              },
+              options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }, x: { grid: { display: false }, ticks: { color: tickColor } } }
+              }
+            });
+          }
+        }, 0);
+      }
+
+      content += `</div>`;
+      document.getElementById('tab-timeline').innerHTML = content;
+
+      if (ui.tlMode === 'dia') {
+        const list = state.sessions.filter(s => s.date === ui.tlDate);
+        if (list.length) {
+          setTimeout(() => {
+            destroyChart('tlDay');
+            const bySub = {};
+            list.forEach(s => { bySub[s.subject] = (bySub[s.subject] || 0) + Number(s.durationMin || 0); });
+            const keys = Object.keys(bySub);
+            const c = document.getElementById('chart-tl-day');
+            if (c) {
+              chartStore.tlDay = new Chart(c, {
+                type: 'doughnut',
+                data: { labels: keys, datasets: [{ data: keys.map(k => bySub[k]), backgroundColor: keys.map(getSubjectColor), borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: tickColor, boxWidth: 10 } } } }
+              });
+            }
+          }, 0);
+        }
+      }
+      refreshIcons();
+    }
+
+    /* =====================================================================
+     * 10. ABA 3: EDITAIS VERTICALIZADOS
+     * ===================================================================== */
+    function renderEditais() {
+      const ed = getActiveEdital();
+      if (!ed) return;
+      let total = 0, watched = 0, dom = 0, totQ = 0, totC = 0;
+      ed.subjects.forEach(sub => sub.subtopics.forEach(st => {
+        total++;
+        if (st.watched) watched++;
+        if (st.mastery === 'Dominando') dom++;
+        totQ += Number(st.questions || 0);
+        totC += Number(st.correct || 0);
+      }));
+      const pctW = total ? Math.round((watched / total) * 100) : 0;
+      const pctD = total ? Math.round((dom / total) * 100) : 0;
+      const pctA = totQ ? Math.round((totC / totQ) * 100) : 0;
+
+      const filtered = ed.subjects
+        .filter(s => ui.edSubject === 'all' || s.name === ui.edSubject)
+        .map(s => ({
+          ...s,
+          subtopics: s.subtopics.filter(st => {
+            const q = ui.edSearch.toLowerCase();
+            if (q && !st.title.toLowerCase().includes(q) && !s.name.toLowerCase().includes(q)) return false;
+            if (ui.edStatus === 'pendentes' && st.watched) return false;
+            if (ui.edStatus === 'dominando' && st.mastery !== 'Dominando') return false;
+            if (ui.edStatus === 'risco') {
+              const acc = st.questions > 0 ? (st.correct / st.questions) * 100 : 100;
+              if (acc >= 60 || st.questions === 0) return false;
+            }
+            return true;
+          })
+        }))
+        .filter(s => s.subtopics.length > 0);
+
+      document.getElementById('tab-editais').innerHTML = `
+        <div class="stack">
+          <div class="card stack" style="background:var(--grad-soft);">
+            <h2 class="sec-title"><i data-lucide="sparkles" width="18" height="18" style="color:var(--fuchsia)"></i> Pesquisar / Verticalizar Edital com IA</h2>
+            <textarea id="ai-edital-text" class="textarea" rows="2" placeholder="Digite o concurso (ex: PF Agente, INSS Técnico, TJPE) ou cole o texto bruto do edital..."></textarea>
+            <div class="row-wrap">
+              <button id="btn-gen-edital" class="btn btn-primary" onclick="generateEditalAI()">
+                <i data-lucide="wand-2" width="15" height="15"></i>
+                <span>Gerar Edital Verticalizado</span>
+              </button>
+              <button class="btn btn-soft" onclick="openNewEditalModal()">+ Edital Manual</button>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <select class="select" style="flex:1; min-width:180px;" onchange="state.activeEditalId=this.value; ui.edSubject='all'; saveState(); renderEditais();">
+                ${state.editais.map(e => `<option value="${e.id}" ${e.id === ed.id ? 'selected' : ''}>${escapeHtml(e.name)} (${escapeHtml(e.banca || 'Geral')})</option>`).join('')}
+              </select>
+              <span class="badge" style="background:rgba(16,185,129,0.16); color:#10B981;">${pctW}% aulas</span>
+              <span class="badge" style="background:rgba(139,92,246,0.16); color:var(--violet);">${pctD}% dominando</span>
+              <span class="badge" style="background:rgba(59,130,246,0.16); color:#3B82F6;">${totQ} Q • ${pctA}%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pctW}%"></div></div>
+            <div class="auto-grid">
+              <input class="input" placeholder="Buscar matéria ou assunto..." value="${escapeHtml(ui.edSearch)}" oninput="ui.edSearch=this.value; renderEditais();" />
+              <select class="select" onchange="ui.edSubject=this.value; renderEditais();">
+                <option value="all">Todas as matérias</option>
+                ${ed.subjects.map(s => `<option value="${escapeHtml(s.name)}" ${ui.edSubject === s.name ? 'selected' : ''}>${escapeHtml(s.name)}</option>`).join('')}
+              </select>
+              <select class="select" onchange="ui.edStatus=this.value; renderEditais();">
+                <option value="all" ${ui.edStatus === 'all' ? 'selected' : ''}>Status: Todos</option>
+                <option value="pendentes" ${ui.edStatus === 'pendentes' ? 'selected' : ''}>Pendentes</option>
+                <option value="dominando" ${ui.edStatus === 'dominando' ? 'selected' : ''}>Dominando</option>
+                <option value="risco" ${ui.edStatus === 'risco' ? 'selected' : ''}>Em risco (&lt; 60%)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="stack" style="gap:10px;">
+            ${filtered.map(sub => {
+              const isOpen = ui.edOpenAcc[sub.name] !== false;
+              const col = getSubjectColor(sub.name);
+              const done = sub.subtopics.filter(x => x.watched).length;
+              const safeSub = escJs(sub.name);
+              return `
+                <div class="acc-item" style="border-left:4px solid ${col};">
+                  <button class="acc-head" onclick="ui.edOpenAcc['${safeSub}']=${!isOpen}; renderEditais();">
+                    <div class="row-wrap" style="gap:8px;">
+                      <strong class="small">${escapeHtml(sub.name)}</strong>
+                      <span class="badge" style="background:var(--surface-2); color:var(--muted);">${done}/${sub.subtopics.length}</span>
+                    </div>
+                    <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" width="17" height="17"></i>
+                  </button>
+                  ${isOpen ? `
+                    <div class="acc-body">
+                      ${sub.subtopics.map(st => {
+                        const acc = st.questions > 0 ? Math.round((st.correct / st.questions) * 100) : 0;
+                        const safeSt = escJs(st.title);
+                        return `
+                          <div class="subtopic-row">
+                            <label class="row-wrap" style="align-items:flex-start; cursor:pointer; flex-wrap:nowrap;">
+                              <input type="checkbox" ${st.watched ? 'checked' : ''} onchange="toggleSubWatched('${safeSub}','${st.id}',this.checked)" style="margin-top:3px; accent-color:var(--violet); flex-shrink:0;" />
+                              <span class="small" style="font-weight:600; ${st.watched ? 'text-decoration:line-through; opacity:0.65;' : ''}">${escapeHtml(st.title)}</span>
+                            </label>
+                            <div class="row-wrap" style="gap:6px;">
+                              <span class="badge" style="background:var(--surface); color:var(--text);">Q: ${st.correct}/${st.questions} (${acc}%)</span>
+                              <button class="btn btn-soft btn-sm" onclick="bumpSubQ('${safeSub}','${st.id}',1,1)">+1✓</button>
+                              <button class="btn btn-soft btn-sm" onclick="bumpSubQ('${safeSub}','${st.id}',1,0)">+1✗</button>
+                              <button class="btn btn-soft btn-sm" onclick="bumpSubQ('${safeSub}','${st.id}',5,4)">+5</button>
+                              <select class="select" style="width:auto; padding:5px 8px; font-size:0.72rem;" onchange="setSubMastery('${safeSub}','${st.id}',this.value)">
+                                ${['Iniciante', 'Estudando', 'Dominando'].map(m => `<option value="${m}" ${st.mastery === m ? 'selected' : ''}>${m}</option>`).join('')}
+                              </select>
+                            </div>
+                            <div class="row-wrap" style="gap:5px;">
+                              <button class="btn btn-soft btn-sm" onclick="sendToTimer('${safeSub}','${safeSt}')"><i data-lucide="play" width="12" height="12"></i> Timer</button>
+                              <button class="btn btn-primary btn-sm" onclick="jumpToQuiz('${safeSub}','${safeSt}')"><i data-lucide="sparkles" width="12" height="12"></i> Questões</button>
+                              <button class="btn btn-emerald btn-sm" onclick="quickGenFlashcards('${safeSub}','${safeSt}')"><i data-lucide="layers" width="12" height="12"></i> Flashcards</button>
+                              <button class="btn btn-rose btn-sm" onclick="removeSubtopic('${safeSub}','${st.id}')" title="Remover"><i data-lucide="trash-2" width="12" height="12"></i></button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                      <button class="btn btn-soft btn-sm" style="align-self:flex-start;" onclick="promptAddSubtopic('${safeSub}')">+ Adicionar subassunto</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleSubWatched(subName, stId, checked) {
+      const ed = getActiveEdital();
+      const st = ed?.subjects.find(s => s.name === subName)?.subtopics.find(x => x.id === stId);
+      if (!st) return;
+      st.watched = checked;
+      if (checked) {
+        const added = scheduleSpacedReview(subName, st.title);
+        showToast(added ? 'Aula concluída! Revisão agendada (24h/7d/15d/30d).' : 'Aula marcada como vista!');
+      }
+      saveState();
+      renderEditais();
+    }
+
+    function bumpSubQ(subName, stId, qAdd, cAdd) {
+      const ed = getActiveEdital();
+      const st = ed?.subjects.find(s => s.name === subName)?.subtopics.find(x => x.id === stId);
+      if (!st) return;
+      st.questions = (st.questions || 0) + qAdd;
+      st.correct = (st.correct || 0) + cAdd;
+      saveState();
+      renderEditais();
+    }
+
+    function setSubMastery(subName, stId, mastery) {
+      const ed = getActiveEdital();
+      const st = ed?.subjects.find(s => s.name === subName)?.subtopics.find(x => x.id === stId);
+      if (st) { st.mastery = mastery; saveState(); renderEditais(); }
+    }
+
+    function removeSubtopic(subName, stId) {
+      const ed = getActiveEdital();
+      const sub = ed?.subjects.find(s => s.name === subName);
+      if (sub) { sub.subtopics = sub.subtopics.filter(x => x.id !== stId); saveState(); renderEditais(); }
+    }
+
+    function promptAddSubtopic(subName) {
+      openModal(`
+        <h3 class="sec-title" style="margin-bottom:10px;">Novo Subassunto — ${escapeHtml(subName)}</h3>
+        <form onsubmit="submitAddSubtopic(event, '${escJs(subName)}')" class="stack">
+          <input class="input" name="title" required placeholder="Nome do subassunto" />
+          <button type="submit" class="btn btn-primary">Adicionar</button>
+        </form>
+      `);
+    }
+
+    function submitAddSubtopic(e, subName) {
+      e.preventDefault();
+      const title = new FormData(e.target).get('title').trim();
+      const ed = getActiveEdital();
+      const sub = ed?.subjects.find(s => s.name === subName);
+      if (sub && title) { sub.subtopics.push(mkSub(title)); saveState(); closeModal(); renderEditais(); }
+    }
+
+    function openNewEditalModal() {
+      openModal(`
+        <h3 class="sec-title" style="margin-bottom:10px;">Criar Edital Manual</h3>
+        <form onsubmit="submitNewEdital(event)" class="stack">
+          <div><label class="label">Nome do Concurso</label><input class="input" name="name" required placeholder="Ex: INSS Técnico" /></div>
+          <div><label class="label">Banca</label><input class="input" name="banca" placeholder="Ex: CESPE/Cebraspe" /></div>
+          <div><label class="label">Matérias (separadas por vírgula)</label><input class="input" name="subjects" required placeholder="Português, Direito Constitucional, RLM, Informática" /></div>
+          <button type="submit" class="btn btn-primary">Criar Edital</button>
+        </form>
+      `);
+    }
+
+    function submitNewEdital(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const subjects = fd.get('subjects').split(',').map(s => s.trim()).filter(Boolean).map(name => ({
+        name, subtopics: [mkSub('Tópicos iniciais')]
+      }));
+      const ed = { id: uid('ed'), name: fd.get('name').trim(), banca: fd.get('banca').trim() || 'Geral', subjects };
+      state.editais.unshift(ed);
+      state.activeEditalId = ed.id;
+      saveState();
+      closeModal();
+      showToast(`Edital "${ed.name}" criado!`);
+      renderEditais();
+    }
+
+    async function generateEditalAI() {
+      const text = (document.getElementById('ai-edital-text')?.value || '').trim();
+      if (!text) { showToast('Digite o nome do concurso ou cole o edital.', 'warning'); return; }
+      const btn = document.getElementById('btn-gen-edital');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span><span>Verticalizando...</span>`;
+      try {
+        const schema = {
+          type: 'OBJECT',
+          properties: {
+            name: { type: 'STRING' },
+            banca: { type: 'STRING' },
+            subjects: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: { name: { type: 'STRING' }, subtopics: { type: 'ARRAY', items: { type: 'STRING' } } },
+                required: ['name', 'subtopics']
+              }
+            }
+          },
+          required: ['name', 'banca', 'subjects']
+        };
+        const res = await callGeminiAPI(`Crie um edital verticalizado realista em Português do Brasil para o concurso ou texto abaixo:\n\n${text}`, schema);
+        const ed = {
+          id: uid('ed'),
+          name: res.name || text.slice(0, 36),
+          banca: res.banca || 'Geral',
+          subjects: (res.subjects || []).map(s => ({ name: s.name, subtopics: (s.subtopics || []).map(mkSub) })),
+        };
+        state.editais.unshift(ed);
+        state.activeEditalId = ed.id;
+        saveState();
+        showToast(`Edital "${ed.name}" gerado com IA!`);
+        renderEditais();
+      } catch (err) {
+        const parts = text.split(/[\n,;•]+/).map(s => s.trim()).filter(s => s.length > 2);
+        const fallbackSubjects = parts.length >= 2
+          ? [{ name: 'Conhecimentos Extraídos', subtopics: parts.slice(0, 12).map(mkSub) }]
+          : [
+              { name: 'Português', subtopics: ['Interpretação de Textos', 'Gramática e Sintaxe', 'Pontuação e Crase'].map(mkSub) },
+              { name: 'Direito Constitucional', subtopics: ['Princípios Fundamentais', 'Art. 5º', 'Administração Pública'].map(mkSub) },
+              { name: 'Direito Administrativo', subtopics: ['Atos Administrativos', 'Poderes', 'Licitações (Lei 14.133)'].map(mkSub) },
+              { name: 'Informática', subtopics: ['Sistemas Operacionais', 'Redes e Internet', 'Segurança da Informação'].map(mkSub) },
+              { name: 'Raciocínio Lógico/Matemática', subtopics: ['Proposições Lógicas', 'Porcentagem e Proporção'].map(mkSub) },
+            ];
+        const ed = { id: uid('ed'), name: text.slice(0, 32), banca: 'Modelo Base', subjects: fallbackSubjects };
+        state.editais.unshift(ed);
+        state.activeEditalId = ed.id;
+        saveState();
+        showToast(aiFallbackMessage(err, 'edital criado no modo local'), 'info');
+        renderEditais();
+      }
+    }
+
+    /* =====================================================================
+     * 11. ABA 4: CICLO DE ESTUDOS & REVISÃO ESPAÇADA
+     * ===================================================================== */
+    function renderCiclo() {
+      const subjects = getActiveSubjects();
+      const seq = getCycleSequence();
+      const next = seq.length ? seq[state.cycle.pointer % seq.length] : null;
+      const today = todayISO();
+
+      const revs = state.reviews.filter(r => {
+        if (ui.revFilter === 'concluidas') return r.completed;
+        if (r.completed) return false;
+        if (ui.revFilter === 'atrasadas') return r.dueDate < today;
+        if (ui.revFilter === 'hoje') return r.dueDate === today;
+        if (ui.revFilter === 'proximas') return r.dueDate > today;
+        return true;
+      }).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+
+      document.getElementById('tab-ciclo').innerHTML = `
+        <div class="stack">
+          <div class="hero-card">
+            <div class="row-between">
+              <div>
+                <div class="xs" style="opacity:0.88; font-weight:700;">PRÓXIMA MATÉRIA DO CICLO (${(state.cycle.pointer % Math.max(1, seq.length)) + 1}/${seq.length})</div>
+                <h2 style="margin:4px 0 0; font-size:1.35rem; font-weight:800;">${escapeHtml(next?.subject || 'Configure seu edital')}</h2>
+                ${next ? `<div class="small" style="opacity:0.9;">Bloco alvo: ${next.blockMin} minutos</div>` : ''}
+              </div>
+              ${next ? `
+                <div class="row-wrap">
+                  <button class="btn btn-white btn-sm" onclick="sendToTimer('${escJs(next.subject)}', '', ${next.blockMin})">Estudar no Timer</button>
+                  <button class="btn btn-emerald btn-sm" style="background:rgba(16,185,129,0.28); color:#fff; border-color:rgba(255,255,255,0.4);" onclick="completeCycleBlock()">Concluir Bloco</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card stack">
+              <h2 class="sec-title"><i data-lucide="sliders" width="18" height="18" style="color:var(--violet)"></i> Pesos das Matérias no Ciclo</h2>
+              <div class="stack" style="gap:8px;">
+                ${subjects.map(s => {
+                  const cfg = state.cycle.weights[s] || { weight: 2, blockMin: 50 };
+                  const safeS = escJs(s);
+                  return `
+                    <div class="row-between" style="padding:8px 10px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border);">
+                      <div class="row-wrap" style="gap:6px; flex:1;">
+                        <span class="dot" style="background:${getSubjectColor(s)}"></span>
+                        <span class="small" style="font-weight:700;">${escapeHtml(s)}</span>
+                      </div>
+                      <div class="row-wrap" style="gap:6px;">
+                        <select class="select" style="width:auto; padding:4px 8px; font-size:0.74rem;" onchange="setCycleWeight('${safeS}', Number(this.value), ${cfg.blockMin})">
+                          ${[1,2,3,4,5].map(w => `<option value="${w}" ${cfg.weight === w ? 'selected' : ''}>Peso ${w}</option>`).join('')}
+                        </select>
+                        <input class="input" type="number" min="15" max="180" step="5" value="${cfg.blockMin}" style="width:66px; padding:4px 6px; font-size:0.74rem;" onchange="setCycleWeight('${safeS}', ${cfg.weight}, Number(this.value))" title="Minutos por bloco" />
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="card stack">
+              <h2 class="sec-title"><i data-lucide="pie-chart" width="18" height="18" style="color:var(--fuchsia)"></i> Distribuição Planejada vs Realizada</h2>
+              <div class="chart-wrap"><canvas id="chart-cycle"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <h2 class="sec-title"><i data-lucide="calendar-clock" width="18" height="18" style="color:#F43F5E"></i> Revisão Espaçada (24h / 7d / 15d / 30d)</h2>
+              <button class="btn btn-primary btn-sm" onclick="openNewReviewModal()">+ Nova Revisão</button>
+            </div>
+            <div class="row-wrap">
+              ${[['pendentes','Pendentes'],['atrasadas','Atrasadas'],['hoje','Hoje'],['proximas','Próximas'],['concluidas','Concluídas']].map(([id, lbl]) => `
+                <button class="chip ${ui.revFilter === id ? 'active' : ''}" onclick="ui.revFilter='${id}'; renderCiclo();">${lbl}</button>
+              `).join('')}
+            </div>
+            ${revs.length === 0 ? `<p class="small muted">Nenhuma revisão neste filtro.</p>` : `
+              <div class="stack" style="gap:8px;">
+                ${revs.map(r => {
+                  const late = !r.completed && r.dueDate < today;
+                  return `
+                    <div class="tl-item">
+                      <span class="tl-dot" style="background:${getSubjectColor(r.subject)}"></span>
+                      <div style="flex:1; min-width:0;">
+                        <div class="row-wrap" style="gap:6px;">
+                          <strong class="small">${escapeHtml(r.subject)}</strong>
+                          <span class="badge" style="background:${r.completed ? 'rgba(16,185,129,0.16)' : late ? 'rgba(244,63,94,0.16)' : 'rgba(139,92,246,0.16)'}; color:${r.completed ? '#10B981' : late ? '#F43F5E' : 'var(--violet)'};">
+                            ${r.completed ? 'Concluída' : `${REVIEW_STAGES[r.stageIndex]}d • ${formatDateBR(r.dueDate)}`}
+                          </span>
+                        </div>
+                        <div class="xs muted" style="margin-top:2px;">${escapeHtml(r.subtopic)}</div>
+                      </div>
+                      ${!r.completed ? `
+                        <div class="row-wrap" style="gap:4px;">
+                          <button class="btn btn-emerald btn-sm" onclick="completeReview('${r.id}')">Concluir</button>
+                          <button class="btn btn-soft btn-sm" onclick="snoozeReview('${r.id}')">+1d</button>
+                          <button class="btn btn-primary btn-sm" onclick="jumpToQuiz('${escJs(r.subject)}','${escJs(r.subtopic)}')">Quiz</button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        destroyChart('cycle');
+        const c = document.getElementById('chart-cycle');
+        if (!c || !subjects.length) return;
+        const isDark = state.theme === 'dark';
+        const tickColor = isDark ? '#B6A6DC' : '#65548A';
+        const gridColor = isDark ? 'rgba(182,166,220,0.12)' : 'rgba(101,84,138,0.12)';
+        const planned = subjects.map(s => Number(state.cycle.weights[s]?.weight || 2));
+        const real = subjects.map(s => state.sessions.filter(x => x.subject === s).reduce((a, b) => a + Number(b.durationMin || 0), 0));
+        const pSum = planned.reduce((a, b) => a + b, 0) || 1;
+        const rSum = real.reduce((a, b) => a + b, 0) || 1;
+        chartStore.cycle = new Chart(c, {
+          type: 'bar',
+          data: {
+            labels: subjects.map(s => s.length > 12 ? s.slice(0, 12) + '…' : s),
+            datasets: [
+              { label: 'Planejado %', data: planned.map(v => Math.round((v / pSum) * 100)), backgroundColor: '#8B5CF6', borderRadius: 6 },
+              { label: 'Realizado %', data: real.map(v => Math.round((v / rSum) * 100)), backgroundColor: '#D946EF', borderRadius: 6 },
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { color: tickColor } } },
+            scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }, x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 10 } } } }
+          }
+        });
+      }, 0);
+    }
+
+    function setCycleWeight(sub, weight, blockMin) {
+      state.cycle.weights[sub] = { weight: Math.max(1, Math.min(5, weight)), blockMin: Math.max(15, blockMin || 50) };
+      saveState();
+      renderCiclo();
+    }
+
+    function completeCycleBlock() {
+      const seq = getCycleSequence();
+      if (!seq.length) return;
+      const cur = seq[state.cycle.pointer % seq.length];
+      state.cycle.completedBlocks.unshift({ date: todayISO(), subject: cur.subject, durationMin: cur.blockMin });
+      state.sessions.unshift({
+        id: uid('ses'), date: todayISO(), time: nowTimeStr(), subject: cur.subject,
+        subtopic: 'Bloco do Ciclo de Estudos', durationMin: cur.blockMin, type: 'Teoria', questions: 0, correct: 0, notes: ''
+      });
+      state.cycle.pointer = (state.cycle.pointer + 1) % seq.length;
+      saveState();
+      showToast(`Bloco de ${cur.subject} concluído! Avançado no ciclo.`);
+      renderActiveTab();
+    }
+
+    function completeReview(id) {
+      const r = state.reviews.find(x => x.id === id);
+      if (!r) return;
+      r.history.push({ stage: REVIEW_STAGES[r.stageIndex], doneAt: todayISO() });
+      if (r.stageIndex < REVIEW_STAGES.length - 1) {
+        r.stageIndex++;
+        r.dueDate = addDaysISO(todayISO(), REVIEW_STAGES[r.stageIndex]);
+        showToast(`Revisão concluída! Próxima agendada para +${REVIEW_STAGES[r.stageIndex]} dias.`);
+      } else {
+        r.completed = true;
+        showToast('Ciclo completo de revisão (30d) finalizado!');
+      }
+      saveState();
+      renderActiveTab();
+    }
+
+    function snoozeReview(id) {
+      const r = state.reviews.find(x => x.id === id);
+      if (!r) return;
+      r.dueDate = addDaysISO(r.dueDate, 1);
+      saveState();
+      showToast('Revisão adiada em +1 dia.', 'info');
+      renderCiclo();
+    }
+
+    function openNewReviewModal() {
+      const subjects = getActiveSubjects();
+      openModal(`
+        <h3 class="sec-title" style="margin-bottom:10px;">Agendar Revisão Espaçada</h3>
+        <form onsubmit="submitNewReview(event)" class="stack">
+          <select class="select" name="subject">${subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('')}</select>
+          <input class="input" name="subtopic" required placeholder="Assunto a revisar" />
+          <button type="submit" class="btn btn-primary">Agendar (24h/7d/15d/30d)</button>
+        </form>
+      `);
+    }
+
+    function submitNewReview(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      scheduleSpacedReview(fd.get('subject'), fd.get('subtopic').trim());
+      saveState();
+      closeModal();
+      showToast('Revisão agendada!');
+      renderCiclo();
+    }
+
+    /* =====================================================================
+     * 12. ABA 5: QUESTÕES INÉDITAS (COM FALLBACK OFFLINE + CADERNO DE ERROS)
+     * ===================================================================== */
+    function jumpToQuiz(subject, subtopic = '') {
+      ui.quiz = { subject, subtopic, banca: 'CESPE/Cebraspe', difficulty: 'Média', items: [], answers: {}, finished: false };
+      switchTab('questoes');
+    }
+
+    function buildLocalQuestions(subject, subtopic, banca, qty) {
+      const isCE = banca.includes('CESPE');
+      const bank = [
+        {
+          statement: `[${subject} — ${subtopic || 'Geral'}] Em provas de concurso, a interpretação literal de um texto dispensa a análise de conectivos adversativos como "embora" e "contudo".`,
+          options: isCE ? ['C - Certo', 'E - Errado'] : ['A) Sempre correta', 'B) Dispensável apenas em títulos', 'C) Incorreta, pois conectivos alteram o sentido', 'D) Facultativa na redação oficial', 'E) Obrigatória apenas na introdução'],
+          answer: isCE ? 'E' : 'C',
+          explanation: 'Conectivos adversativos e concessivos estabelecem oposição de ideias e são decisivos para o sentido global do texto.'
+        },
+        {
+          statement: `[${subject} — ${subtopic || 'Geral'}] Conforme a Constituição Federal de 1988, a segurança pública é dever do Estado, direito e responsabilidade de todos, exercida para a preservação da ordem pública.`,
+          options: isCE ? ['C - Certo', 'E - Errado'] : ['A) Apenas dever municipal', 'B) Exclusiva das Forças Armadas', 'C) Dever do Estado e responsabilidade de todos', 'D) Faculdade discricionária do Executivo', 'E) Restrita à União'],
+          answer: isCE ? 'C' : 'C',
+          explanation: 'Redação literal do art. 144, caput, da CF/88.'
+        },
+        {
+          statement: `[${subject} — ${subtopic || 'Geral'}] No âmbito dos atos administrativos, a presunção de legitimidade permite à Administração executar o ato imediatamente, cabendo ao administrado o ônus de provar eventual vício.`,
+          options: isCE ? ['C - Certo', 'E - Errado'] : ['A) Presunção absoluta (jure et de jure)', 'B) Presunção relativa que inverte o ônus da prova', 'C) Inaplicável a atos vinculados', 'D) Depende de autorização judicial prévia', 'E) Exclusiva de atos discricionários'],
+          answer: isCE ? 'C' : 'B',
+          explanation: 'A presunção de legitimidade é relativa (juris tantum) e transfere ao particular o ônus de demonstrar a ilegalidade.'
+        },
+        {
+          statement: `[${subject} — ${subtopic || 'Geral'}] Em lógica proposicional, a negação da proposição composta "Estudo e passo" é logicamente equivalente a "Não estudo e não passo".`,
+          options: isCE ? ['C - Certo', 'E - Errado'] : ['A) Equivalente pela Lei de De Morgan', 'B) Deve-se negar ambas e trocar E por OU', 'C) Basta negar a primeira', 'D) Basta negar a segunda', 'E) É uma tautologia'],
+          answer: isCE ? 'E' : 'B',
+          explanation: 'Pela Lei de De Morgan, ¬(P ∧ Q) ≡ ¬P ∨ ¬Q ("Não estudo OU não passo").'
+        },
+        {
+          statement: `[${subject} — ${subtopic || 'Geral'}] Em segurança da informação, o ransomware caracteriza-se por criptografar os dados da vítima e exigir resgate para liberação do acesso.`,
+          options: isCE ? ['C - Certo', 'E - Errado'] : ['A) É um tipo de firewall', 'B) Criptografa dados e exige resgate', 'C) Serve apenas para exibir anúncios', 'D) É exclusivo de redes cabeadas', 'E) É um protocolo de backup'],
+          answer: isCE ? 'C' : 'B',
+          explanation: 'Ransomware é um malware de sequestro de dados que exige pagamento (resgate) pela chave de descriptografia.'
+        },
+      ];
+      return Array.from({ length: qty }, (_, i) => ({ ...bank[i % bank.length] }));
+    }
+
+    function renderQuestoes() {
+      const subjects = getActiveSubjects();
+      const q = ui.quiz;
+      const preSub = q?.subject || subjects[0] || 'Português';
+      const preTop = q?.subtopic || '';
+
+      document.getElementById('tab-questoes').innerHTML = `
+        <div class="stack">
+          <div class="card stack">
+            <h2 class="sec-title"><i data-lucide="sparkles" width="18" height="18" style="color:var(--fuchsia)"></i> Gerador de Questões Inéditas</h2>
+            <div class="auto-grid">
+              <div><label class="label">Matéria</label><select id="q-sub" class="select">${subjects.map(s => `<option value="${escapeHtml(s)}" ${s === preSub ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}</select></div>
+              <div><label class="label">Subassunto</label><input id="q-top" class="input" value="${escapeHtml(preTop)}" placeholder="Ex: Crase, Art. 5º..." /></div>
+              <div><label class="label">Banca</label><select id="q-banca" class="select">${['CESPE/Cebraspe','Instituto AOCP','FGV','FCC','IBFC'].map(b => `<option value="${b}">${b}</option>`).join('')}</select></div>
+              <div><label class="label">Dificuldade</label><select id="q-diff" class="select"><option>Fácil</option><option selected>Média</option><option>Difícil</option></select></div>
+              <div><label class="label">Quantidade</label><select id="q-qty" class="select"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option></select></div>
+            </div>
+            <button id="btn-gen-quiz" class="btn btn-primary" onclick="generateQuizAI()">
+              <i data-lucide="zap" width="16" height="16"></i>
+              <span>Gerar Caderno de Questões</span>
+            </button>
+          </div>
+
+          ${q && q.items && q.items.length ? `
+            <div class="card stack">
+              <div class="row-between">
+                <div>
+                  <h3 class="sec-title">${escapeHtml(q.subject)} — ${escapeHtml(q.subtopic || 'Geral')}</h3>
+                  <span class="xs muted">${escapeHtml(q.banca)} • ${escapeHtml(q.difficulty)}</span>
+                </div>
+                ${!q.finished
+                  ? `<button class="btn btn-emerald btn-sm" onclick="finishQuiz()">Finalizar / Corrigir</button>`
+                  : `<button class="btn btn-rose btn-sm" onclick="sendWrongToErrorNotebook()">Enviar erros ao Caderno</button>`
+                }
+              </div>
+
+              ${q.finished ? renderQuizScoreBanner(q) : ''}
+
+              <div class="stack" style="gap:12px;">
+                ${q.items.map((it, idx) => {
+                  const ans = q.answers[idx];
+                  return `
+                    <div class="subtopic-row">
+                      <div class="small" style="font-weight:600;"><span style="color:var(--violet); font-weight:800;">${idx + 1}.</span> ${escapeHtml(it.statement)}</div>
+                      <div class="stack" style="gap:6px;">
+                        ${it.options.map(opt => {
+                          const letter = opt.slice(0, 1);
+                          let cls = '';
+                          if (!q.finished) { if (ans === letter) cls = 'selected'; }
+                          else {
+                            if (letter === it.answer) cls = 'correct';
+                            else if (ans === letter) cls = 'wrong';
+                          }
+                          return `<button class="quiz-opt ${cls}" onclick="pickQuizAnswer(${idx}, '${letter}')" ${q.finished ? 'disabled' : ''}>${escapeHtml(opt)}</button>`;
+                        }).join('')}
+                        ${q.banca.includes('CESPE') && !q.finished ? `
+                          <button class="quiz-opt ${ans === 'BRANCO' ? 'selected' : ''}" onclick="pickQuizAnswer(${idx}, 'BRANCO')">Deixar em Branco (não anula)</button>
+                        ` : ''}
+                      </div>
+                      ${q.finished ? `
+                        <div class="xs" style="padding:8px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--border);">
+                          <strong style="color:${ans === it.answer ? '#10B981' : ans === 'BRANCO' || !ans ? '#F59E0B' : '#F43F5E'};">
+                            ${ans === it.answer ? 'Acertou!' : ans === 'BRANCO' || !ans ? `Em branco (Gabarito: ${it.answer})` : `Errou (Gabarito: ${it.answer})`}
+                          </strong> — ${escapeHtml(it.explanation)}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderQuizScoreBanner(q) {
+      let c = 0, w = 0, b = 0;
+      q.items.forEach((it, i) => {
+        const a = q.answers[i];
+        if (!a || a === 'BRANCO') b++;
+        else if (a === it.answer) c++;
+        else w++;
+      });
+      const isCE = q.banca.includes('CESPE');
+      const net = isCE ? (c - w) : c;
+      return `
+        <div style="padding:12px; border-radius:14px; background:var(--grad-soft); border:1px solid var(--border);" class="row-between">
+          <div class="row-wrap">
+            <span class="badge" style="background:rgba(16,185,129,0.2); color:#10B981;">✓ ${c} certas</span>
+            <span class="badge" style="background:rgba(244,63,94,0.2); color:#F43F5E;">✗ ${w} erradas</span>
+            <span class="badge" style="background:var(--surface); color:var(--muted);">○ ${b} branco</span>
+          </div>
+          <strong class="mono" style="color:var(--violet);">Nota líquida: ${net}/${q.items.length}</strong>
+        </div>
+      `;
+    }
+
+    async function generateQuizAI() {
+      const subject = document.getElementById('q-sub').value;
+      const subtopic = document.getElementById('q-top').value.trim() || 'Tópicos essenciais';
+      const banca = document.getElementById('q-banca').value;
+      const difficulty = document.getElementById('q-diff').value;
+      const qty = Number(document.getElementById('q-qty').value);
+      const isCE = banca.includes('CESPE');
+
+      const btn = document.getElementById('btn-gen-quiz');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span><span>Gerando...</span>`;
+      try {
+        const schema = {
+          type: 'OBJECT',
+          properties: {
+            questions: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: { statement: { type: 'STRING' }, options: { type: 'ARRAY', items: { type: 'STRING' } }, answer: { type: 'STRING' }, explanation: { type: 'STRING' } },
+                required: ['statement', 'options', 'answer', 'explanation']
+              }
+            }
+          },
+          required: ['questions']
+        };
+        const res = await callGeminiAPI(`Gere ${qty} questões inéditas nível ${difficulty} estilo ${banca} sobre ${subject} (${subtopic}). ${isCE ? 'Use options ["C - Certo","E - Errado"] e answer "C" ou "E".' : 'Use 5 alternativas A) a E) e answer com apenas a letra.'}`, schema);
+        ui.quiz = { subject, subtopic, banca, difficulty, items: res.questions || [], answers: {}, finished: false };
+        showToast('Questões inéditas geradas com IA!');
+      } catch (err) {
+        ui.quiz = { subject, subtopic, banca, difficulty, items: buildLocalQuestions(subject, subtopic, banca, qty), answers: {}, finished: false };
+        showToast(aiFallbackMessage(err, 'usando banco local offline'), 'info');
+      }
+      renderQuestoes();
+    }
+
+    function pickQuizAnswer(idx, letter) {
+      if (!ui.quiz || ui.quiz.finished) return;
+      ui.quiz.answers[idx] = letter;
+      renderQuestoes();
+    }
+
+    function finishQuiz() {
+      if (!ui.quiz) return;
+      ui.quiz.finished = true;
+      let c = 0, total = 0;
+      ui.quiz.items.forEach((it, i) => {
+        const a = ui.quiz.answers[i];
+        if (a && a !== 'BRANCO') { total++; if (a === it.answer) c++; }
+      });
+      const ed = getActiveEdital();
+      const sub = ed?.subjects.find(s => s.name === ui.quiz.subject);
+      const st = sub?.subtopics.find(x => x.title.toLowerCase().includes((ui.quiz.subtopic || '').toLowerCase())) || sub?.subtopics[0];
+      if (st && total > 0) {
+        st.questions = (st.questions || 0) + total;
+        st.correct = (st.correct || 0) + c;
+      }
+      saveState();
+      showToast('Quiz corrigido e sincronizado com o edital!');
+      renderQuestoes();
+    }
+
+    function sendWrongToErrorNotebook() {
+      if (!ui.quiz) return;
+      let added = 0;
+      ui.quiz.items.forEach((it, i) => {
+        const a = ui.quiz.answers[i];
+        if (a && a !== 'BRANCO' && a !== it.answer) {
+          state.errors.unshift({
+            id: uid('err'), date: todayISO(), subject: ui.quiz.subject, subtopic: ui.quiz.subtopic || 'Geral',
+            banca: ui.quiz.banca, statement: it.statement, myAnswer: a, correctAnswer: it.answer,
+            reason: 'Pegadinha da banca', note: it.explanation, status: 'Pendente', aiTip: ''
+          });
+          added++;
+        }
+      });
+      saveState();
+      showToast(added ? `${added} erro(s) enviado(s) ao Caderno de Erros!` : 'Nenhum erro para enviar!', added ? 'success' : 'info');
+    }
+
+    /* =====================================================================
+     * 13. ABA 6: CADERNO DE ERROS
+     * ===================================================================== */
+    function renderErros() {
+      const subjects = getActiveSubjects();
+      const list = state.errors.filter(er => {
+        const q = ui.errSearch.toLowerCase();
+        if (q && !er.statement.toLowerCase().includes(q) && !er.subject.toLowerCase().includes(q)) return false;
+        if (ui.errSubject !== 'all' && er.subject !== ui.errSubject) return false;
+        if (ui.errReason !== 'all' && er.reason !== ui.errReason) return false;
+        if (ui.errStatus !== 'all' && er.status !== ui.errStatus) return false;
+        return true;
+      });
+
+      document.getElementById('tab-erros').innerHTML = `
+        <div class="stack">
+          <div class="card stack">
+            <div class="row-between">
+              <h2 class="sec-title"><i data-lucide="alert-triangle" width="18" height="18" style="color:#F43F5E"></i> Caderno de Erros (${state.errors.length})</h2>
+              <button class="btn btn-primary btn-sm" onclick="openNewErrorModal()">+ Registrar Erro</button>
+            </div>
+            <div class="auto-grid">
+              <input class="input" placeholder="Buscar erro..." value="${escapeHtml(ui.errSearch)}" oninput="ui.errSearch=this.value; renderErros();" />
+              <select class="select" onchange="ui.errSubject=this.value; renderErros();">
+                <option value="all">Todas matérias</option>
+                ${subjects.map(s => `<option value="${escapeHtml(s)}" ${ui.errSubject === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+              </select>
+              <select class="select" onchange="ui.errReason=this.value; renderErros();">
+                <option value="all">Todos motivos</option>
+                ${['Falta de teoria','Desatenção','Pegadinha da banca','Lei seca','Interpretação'].map(r => `<option value="${r}" ${ui.errReason === r ? 'selected' : ''}>${r}</option>`).join('')}
+              </select>
+              <select class="select" onchange="ui.errStatus=this.value; renderErros();">
+                <option value="all">Todos status</option>
+                ${['Pendente','Revisado','Superado'].map(st => `<option value="${st}" ${ui.errStatus === st ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          ${list.length === 0 ? `<div class="card"><p class="small muted">Nenhum erro registrado neste filtro.</p></div>` : `
+            <div class="stack" style="gap:10px;">
+              ${list.map(er => `
+                <div class="card stack" style="border-left:4px solid ${getSubjectColor(er.subject)}; gap:8px;">
+                  <div class="row-between">
+                    <div class="row-wrap">
+                      <strong class="small">${escapeHtml(er.subject)}</strong>
+                      <span class="badge" style="background:rgba(244,63,94,0.16); color:#F43F5E;">${escapeHtml(er.reason)}</span>
+                      <span class="badge" style="background:var(--surface-2); color:var(--muted);">${escapeHtml(er.banca || 'Geral')}</span>
+                    </div>
+                    <select class="select" style="width:auto; padding:4px 8px; font-size:0.72rem;" onchange="setErrorStatus('${er.id}', this.value)">
+                      ${['Pendente','Revisado','Superado'].map(st => `<option value="${st}" ${er.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="small">${escapeHtml(er.statement)}</div>
+                  <div class="xs muted">Sua resposta: <strong style="color:#F43F5E;">${escapeHtml(er.myAnswer)}</strong> • Gabarito: <strong style="color:#10B981;">${escapeHtml(er.correctAnswer)}</strong></div>
+                  ${er.note ? `<div class="xs" style="padding:8px; border-radius:10px; background:var(--surface-2);">${escapeHtml(er.note)}</div>` : ''}
+                  ${er.aiTip ? `<div class="xs" style="padding:8px; border-radius:10px; background:var(--grad-soft); border:1px solid var(--border);"><strong>Dica Mentorix:</strong> ${escapeHtml(er.aiTip)}</div>` : ''}
+                  <div class="row-wrap">
+                    <button class="btn btn-primary btn-sm" onclick="generateErrorTip('${er.id}')"><i data-lucide="sparkles" width="12" height="12"></i> Dica da IA</button>
+                    <button class="btn btn-emerald btn-sm" onclick="errorToFlashcard('${er.id}')"><i data-lucide="layers" width="12" height="12"></i> Virar Flashcard</button>
+                    <button class="btn btn-rose btn-sm" onclick="deleteError('${er.id}')"><i data-lucide="trash-2" width="12" height="12"></i> Excluir</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function openNewErrorModal() {
+      const subjects = getActiveSubjects();
+      openModal(`
+        <h3 class="sec-title" style="margin-bottom:10px;">Registrar Erro no Caderno</h3>
+        <form onsubmit="submitNewError(event)" class="stack">
+          <div class="grid-2" style="gap:8px;">
+            <select class="select" name="subject">${subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('')}</select>
+            <input class="input" name="subtopic" placeholder="Subassunto" />
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <input class="input" name="banca" placeholder="Banca (ex: Cebraspe)" />
+            <select class="select" name="reason">
+              ${['Falta de teoria','Desatenção','Pegadinha da banca','Lei seca','Interpretação'].map(r => `<option value="${r}">${r}</option>`).join('')}
+            </select>
+          </div>
+          <textarea class="textarea" name="statement" required rows="2" placeholder="Enunciado resumido da questão"></textarea>
+          <div class="grid-2" style="gap:8px;">
+            <input class="input" name="myAnswer" required placeholder="Sua resposta" />
+            <input class="input" name="correctAnswer" required placeholder="Gabarito correto" />
+          </div>
+          <textarea class="textarea" name="note" rows="2" placeholder="Por que errei / resumo da regra"></textarea>
+          <button type="submit" class="btn btn-primary">Salvar no Caderno</button>
+        </form>
+      `);
+    }
+
+    function submitNewError(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.errors.unshift({
+        id: uid('err'), date: todayISO(), subject: fd.get('subject'), subtopic: fd.get('subtopic').trim(),
+        banca: fd.get('banca').trim() || 'Geral', statement: fd.get('statement').trim(),
+        myAnswer: fd.get('myAnswer').trim(), correctAnswer: fd.get('correctAnswer').trim(),
+        reason: fd.get('reason'), note: fd.get('note').trim(), status: 'Pendente', aiTip: ''
+      });
+      saveState(); closeModal(); showToast('Erro salvo!'); renderErros();
+    }
+
+    function setErrorStatus(id, status) {
+      const er = state.errors.find(x => x.id === id);
+      if (er) { er.status = status; saveState(); renderErros(); }
+    }
+
+    function deleteError(id) {
+      state.errors = state.errors.filter(x => x.id !== id);
+      saveState(); showToast('Erro removido.', 'info'); renderErros();
+    }
+
+    async function generateErrorTip(id) {
+      const er = state.errors.find(x => x.id === id);
+      if (!er) return;
+      try {
+        er.aiTip = await callGeminiAPI(`Explique em até 2 frases curtas a pegadinha e como memorizar a regra desta questão de concurso:\n${er.statement}\nGabarito: ${er.correctAnswer}`);
+        showToast('Dica gerada com IA!');
+      } catch (err) {
+        er.aiTip = `Foque na palavra-chave do enunciado (${er.subject}) e revise o conceito por trás do gabarito "${er.correctAnswer}" para evitar ${er.reason.toLowerCase()}.`;
+        showToast(aiFallbackMessage(err, 'dica local aplicada'), 'info');
+      }
+      saveState();
+      renderErros();
+    }
+
+    function errorToFlashcard(id) {
+      const er = state.errors.find(x => x.id === id);
+      if (!er) return;
+      state.flashcards.unshift({
+        id: uid('fc'), subject: er.subject, subtopic: er.subtopic || 'Caderno de Erros',
+        front: er.statement, back: `Gabarito: ${er.correctAnswer}\n\n${er.note || er.aiTip || ''}`,
+        nextDue: todayISO(), intervalDays: 1, reps: 0
+      });
+      saveState();
+      showToast('Flashcard criado a partir do erro!');
+    }
+
+    /* =====================================================================
+     * 14. ABA 7: FLASHCARDS 3D (REPETIÇÃO ESPAÇADA)
+     * ===================================================================== */
+    function renderFlashcards() {
+      const subjects = getActiveSubjects();
+      const today = todayISO();
+      const deck = state.flashcards.filter(fc => {
+        if (ui.fcSubject !== 'all' && fc.subject !== ui.fcSubject) return false;
+        if (ui.fcOnlyDue && fc.nextDue > today) return false;
+        return true;
+      });
+      if (ui.fcIndex >= deck.length) ui.fcIndex = 0;
+      const cur = deck[ui.fcIndex];
+
+      document.getElementById('tab-flashcards').innerHTML = `
+        <div class="stack">
+          <div class="card row-between">
+            <h2 class="sec-title"><i data-lucide="layers" width="18" height="18" style="color:var(--fuchsia)"></i> Flashcards 3D (${deck.length})</h2>
+            <div class="row-wrap">
+              <button class="btn btn-primary btn-sm" onclick="openNewFlashcardModal()">+ Novo Card</button>
+              <button class="btn btn-soft btn-sm" onclick="quickGenFlashcards(ui.fcSubject==='all'?'Português':ui.fcSubject, 'Essencial')">Gerar IA</button>
+            </div>
+          </div>
+
+          <div class="card row-between">
+            <select class="select" style="width:auto;" onchange="ui.fcSubject=this.value; ui.fcIndex=0; renderFlashcards();">
+              <option value="all">Todas as matérias</option>
+              ${subjects.map(s => `<option value="${escapeHtml(s)}" ${ui.fcSubject === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('')}
+            </select>
+            <label class="row-wrap small" style="cursor:pointer;">
+              <input type="checkbox" ${ui.fcOnlyDue ? 'checked' : ''} onchange="ui.fcOnlyDue=this.checked; ui.fcIndex=0; renderFlashcards();" style="accent-color:var(--violet);" />
+              <span>Apenas pendentes hoje</span>
+            </label>
+          </div>
+
+          ${cur ? `
+            <div class="stack" style="align-items:center;">
+              <div class="xs muted" style="font-weight:700;">Cartão ${ui.fcIndex + 1} de ${deck.length} • Clique no cartão ou pressione Espaço para virar</div>
+              <div class="fc-scene">
+                <div id="active-fc-card" class="fc-card" onclick="this.classList.toggle('flipped')">
+                  <div class="fc-face fc-front">
+                    <span class="badge" style="background:var(--surface-2); color:var(--violet); margin-bottom:10px;">${escapeHtml(cur.subject)}</span>
+                    <div style="font-size:1.02rem; font-weight:700;">${escapeHtml(cur.front)}</div>
+                    <div class="xs muted" style="margin-top:12px;">Toque para ver a resposta</div>
+                  </div>
+                  <div class="fc-face fc-back">
+                    <div class="xs" style="opacity:0.85; font-weight:700; margin-bottom:8px;">RESPOSTA</div>
+                    <div style="font-size:0.98rem; font-weight:600; white-space:pre-line;">${escapeHtml(cur.back)}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="row-wrap" style="justify-content:center;">
+                <button class="btn btn-rose btn-sm" onclick="rateFlashcard('${cur.id}', 0)">Errei (hoje)</button>
+                <button class="btn btn-amber btn-sm" onclick="rateFlashcard('${cur.id}', 1)">Difícil (+1d)</button>
+                <button class="btn btn-primary btn-sm" onclick="rateFlashcard('${cur.id}', 3)">Bom (+3d)</button>
+                <button class="btn btn-emerald btn-sm" onclick="rateFlashcard('${cur.id}', 7)">Fácil (+7d)</button>
+              </div>
+            </div>
+          ` : `<div class="card"><p class="small muted">Nenhum flashcard neste filtro. Crie um manualmente ou clique em <strong>Gerar IA</strong>!</p></div>`}
+
+          ${state.flashcards.length ? `
+            <div class="card stack">
+              <h3 class="sec-title">Todos os Cartões (${state.flashcards.length})</h3>
+              <div class="stack" style="gap:6px;">
+                ${state.flashcards.slice(0, 20).map(fc => `
+                  <div class="tl-item" style="align-items:center;">
+                    <span class="tl-dot" style="background:${getSubjectColor(fc.subject)}; margin-top:0;"></span>
+                    <div style="flex:1; min-width:0;">
+                      <div class="small" style="font-weight:700;">${escapeHtml(fc.front)}</div>
+                      <div class="xs muted">${escapeHtml(fc.subject)} • Próx: ${formatDateBR(fc.nextDue)}</div>
+                    </div>
+                    <button class="icon-btn" style="width:28px; height:28px; color:#F43F5E;" onclick="deleteFlashcard('${fc.id}')"><i data-lucide="trash-2" width="13" height="13"></i></button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function rateFlashcard(id, days) {
+      const fc = state.flashcards.find(x => x.id === id);
+      if (!fc) return;
+      fc.nextDue = addDaysISO(todayISO(), days);
+      fc.intervalDays = days || 1;
+      fc.reps = (fc.reps || 0) + 1;
+      ui.fcIndex++;
+      saveState();
+      showToast(days === 0 ? 'Cartão mantido para hoje!' : `Próxima revisão em +${days} dia(s).`, 'info');
+      renderFlashcards();
+    }
+
+    function openNewFlashcardModal() {
+      const subjects = getActiveSubjects();
+      openModal(`
+        <h3 class="sec-title" style="margin-bottom:10px;">Novo Flashcard</h3>
+        <form onsubmit="submitNewFlashcard(event)" class="stack">
+          <select class="select" name="subject">${subjects.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('')}</select>
+          <textarea class="textarea" name="front" required rows="2" placeholder="Frente (Pergunta ou conceito)"></textarea>
+          <textarea class="textarea" name="back" required rows="3" placeholder="Verso (Resposta ou lei seca)"></textarea>
+          <button type="submit" class="btn btn-primary">Salvar Cartão</button>
+        </form>
+      `);
+    }
+
+    function submitNewFlashcard(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.flashcards.unshift({
+        id: uid('fc'), subject: fd.get('subject'), subtopic: '',
+        front: fd.get('front').trim(), back: fd.get('back').trim(),
+        nextDue: todayISO(), intervalDays: 1, reps: 0
+      });
+      saveState(); closeModal(); showToast('Flashcard salvo!'); renderFlashcards();
+    }
+
+    function deleteFlashcard(id) {
+      state.flashcards = state.flashcards.filter(x => x.id !== id);
+      saveState(); renderFlashcards();
+    }
+
+    async function quickGenFlashcards(subject, subtopic) {
+      try {
+        const schema = {
+          type: 'OBJECT',
+          properties: { cards: { type: 'ARRAY', items: { type: 'OBJECT', properties: { front: { type: 'STRING' }, back: { type: 'STRING' } }, required: ['front', 'back'] } } },
+          required: ['cards']
+        };
+        const res = await callGeminiAPI(`Crie 3 flashcards curtos e diretos de memorização para concursos sobre ${subject} (${subtopic}).`, schema);
+        (res.cards || []).forEach(c => {
+          state.flashcards.unshift({ id: uid('fc'), subject, subtopic, front: c.front, back: c.back, nextDue: todayISO(), intervalDays: 1, reps: 0 });
+        });
+        showToast('3 flashcards gerados com IA!');
+      } catch (err) {
+        [
+          { front: `Principal regra de ${subtopic} em ${subject}?`, back: 'Revise a literalidade da lei/gramática e identifique as exceções mais cobradas pela banca.' },
+          { front: `O que diferencia regra geral e exceção em ${subject}?`, back: 'As bancas costumam trocar palavras absolutas ("sempre", "nunca") pelas exceções previstas em súmula ou lei.' },
+        ].forEach(c => {
+          state.flashcards.unshift({ id: uid('fc'), subject, subtopic, front: c.front, back: c.back, nextDue: todayISO(), intervalDays: 1, reps: 0 });
+        });
+        showToast(aiFallbackMessage(err, 'cartões criados localmente'), 'info');
+      }
+      saveState();
+      if (state.activeTab === 'flashcards') renderFlashcards();
+      else switchTab('flashcards');
+    }
+
+    /* =====================================================================
+     * 15. ABA 8: REDAÇÕES (FÓRMULA CESPE/CEBRASPE + IMAGEM + FALLBACK)
+     * ===================================================================== */
+    function renderRedacoes() {
+      const isDark = state.theme === 'dark';
+      const tickColor = isDark ? '#B6A6DC' : '#65548A';
+      const gridColor = isDark ? 'rgba(182,166,220,0.12)' : 'rgba(101,84,138,0.12)';
+
+      document.getElementById('tab-redacoes').innerHTML = `
+        <div class="stack">
+          <div class="card stack">
+            <h2 class="sec-title"><i data-lucide="pen-tool" width="18" height="18" style="color:var(--fuchsia)"></i> Corretor de Redações (Bancas)</h2>
+            <div class="auto-grid">
+              <div><label class="label">Banca</label><select id="es-banca" class="select">${['CESPE/Cebraspe','Instituto AOCP','FGV','FCC','IBFC','ENEM'].map(b => `<option>${b}</option>`).join('')}</select></div>
+              <div><label class="label">Nota Máxima (N)</label><input id="es-max" class="input" type="number" value="30" min="5" max="1000" /></div>
+              <div><label class="label">Fator Penalidade (k)</label><input id="es-k" class="input" type="number" value="2" min="1" max="10" /></div>
+            </div>
+            <div><label class="label">Tema da Redação</label><input id="es-theme" class="input" placeholder="Ex: Desafios da segurança pública no Brasil contemporâneo" /></div>
+            <div>
+              <textarea id="es-text" class="textarea" rows="8" oninput="updateEssayStats()" placeholder="Digite ou cole sua redação aqui..."></textarea>
+              <div class="row-between xs muted" style="margin-top:6px;">
+                <span id="es-stats">0 palavras • 0 caracteres • 0 parágrafos • ~0 linhas</span>
+                <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+                  <span>Foto manuscrita</span>
+                  <input type="file" accept="image/*" style="display:none" onchange="handleEssayPhoto(event)" />
+                </label>
+              </div>
+              ${ui.essayImgPreview ? `<img src="${ui.essayImgPreview}" alt="Preview da redação" class="essay-preview" />` : ''}
+            </div>
+            <button id="btn-eval-essay" class="btn btn-primary" onclick="evaluateEssay()">
+              <i data-lucide="sparkles" width="16" height="16"></i>
+              <span>Corrigir Redação com IA</span>
+            </button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card stack">
+              <h3 class="sec-title">Evolução das Notas</h3>
+              <div class="chart-wrap"><canvas id="chart-essays"></canvas></div>
+            </div>
+            <div class="card stack">
+              <h3 class="sec-title">Histórico (${state.essays.length})</h3>
+              ${state.essays.length === 0 ? `<p class="small muted">Nenhuma redação corrigida ainda.</p>` : `
+                <div class="stack" style="gap:8px; max-height:260px; overflow-y:auto;">
+                  ${state.essays.map(es => `
+                    <button class="tl-item" style="text-align:left; cursor:pointer;" onclick="viewEssayModal('${es.id}')">
+                      <span class="tl-dot" style="background:var(--fuchsia)"></span>
+                      <div style="flex:1; min-width:0;">
+                        <div class="small" style="font-weight:700;">${escapeHtml(es.theme)}</div>
+                        <div class="xs muted">${escapeHtml(es.banca)} • ${formatDateBR(es.date)}</div>
+                      </div>
+                      <span class="badge" style="background:rgba(16,185,129,0.16); color:#10B981;">${es.finalScore}/${es.maxScore}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        destroyChart('essays');
+        const c = document.getElementById('chart-essays');
+        if (!c || !state.essays.length) return;
+        const items = [...state.essays].reverse();
+        chartStore.essays = new Chart(c, {
+          type: 'line',
+          data: {
+            labels: items.map((_, i) => `#${i + 1}`),
+            datasets: [{ label: 'Nota', data: items.map(x => Number(x.finalScore)), borderColor: '#D946EF', backgroundColor: 'rgba(217,70,239,0.16)', fill: true, tension: 0.35 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } }, x: { grid: { display: false }, ticks: { color: tickColor } } }
+          }
+        });
+      }, 0);
+    }
+
+    function updateEssayStats() {
+      const t = document.getElementById('es-text')?.value || '';
+      const words = t.trim() ? t.trim().split(/\s+/).length : 0;
+      const chars = t.length;
+      const paras = t.split(/\n+/).filter(p => p.trim().length > 0).length;
+      const lines = Math.ceil(chars / 72);
+      const el = document.getElementById('es-stats');
+      if (el) el.textContent = `${words} palavras • ${chars} caracteres • ${paras} parágrafos • ~${lines} linhas`;
+    }
+
+    function handleEssayPhoto(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const s = String(r.result);
+        ui.essayImgPreview = s;
+        ui.essayImgBase64 = s.split(',')[1];
+        ui.essayImgMime = f.type || 'image/jpeg';
+        renderRedacoes();
+      };
+      r.readAsDataURL(f);
+    }
+
+    async function evaluateEssay() {
+      const banca = document.getElementById('es-banca').value;
+      const maxScore = Number(document.getElementById('es-max').value) || 30;
+      const kFactor = Number(document.getElementById('es-k').value) || 2;
+      const theme = document.getElementById('es-theme').value.trim() || 'Tema Livre';
+      const text = document.getElementById('es-text').value.trim();
+      if (!text && !ui.essayImgBase64) { showToast('Digite o texto ou anexe uma foto.', 'warning'); return; }
+
+      const btn = document.getElementById('btn-eval-essay');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span><span>Corrigindo...</span>`;
+
+      const estLines = Math.max(1, Math.ceil(text.length / 72) || 25);
+      let result;
+      try {
+        const schema = {
+          type: 'OBJECT',
+          properties: {
+            contentScore: { type: 'NUMBER' },
+            errorCount: { type: 'NUMBER' },
+            strengths: { type: 'STRING' },
+            improvements: { type: 'STRING' },
+            formulaNote: { type: 'STRING' }
+          },
+          required: ['contentScore', 'errorCount', 'strengths', 'improvements']
+        };
+        result = await callGeminiAPI(`Corrija esta redação modelo ${banca} (nota máxima ${maxScore}). Tema: ${theme}.\nTexto:\n${text}`, schema, ui.essayImgBase64, ui.essayImgMime);
+        showToast('Redação corrigida com IA!');
+      } catch (err) {
+        const paras = text.split(/\n+/).filter(p => p.trim().length > 0).length;
+        const hasCon = /(portanto|além disso|entretanto|contudo|desse modo|outrossim|ademais)/i.test(text);
+        const contentScore = +(maxScore * Math.min(1, (paras >= 4 ? 0.55 : 0.4) + (hasCon ? 0.25 : 0.1) + (estLines >= 20 ? 0.15 : 0.05))).toFixed(2);
+        const errorCount = Math.max(1, Math.round((text.length || 400) / 320));
+        result = {
+          contentScore,
+          errorCount,
+          strengths: `${paras >= 4 ? 'Boa divisão em parágrafos (macroestrutura). ' : ''}${hasCon ? 'Bom uso de conectivos coesivos.' : 'Linguagem objetiva.'}`,
+          improvements: `${estLines < 20 ? 'Expanda a argumentação para atingir entre 25 e 30 linhas. ' : ''}Revise vírgulas, crase e repetições lexicais (avaliação heurística local).`,
+        };
+        showToast(aiFallbackMessage(err, 'avaliação heurística local aplicada'), 'info');
+      }
+
+      const finalScore = banca.includes('CESPE')
+        ? Math.max(0, result.contentScore - (kFactor * result.errorCount) / estLines).toFixed(2)
+        : Math.min(maxScore, result.contentScore).toFixed(2);
+
+      const es = { id: uid('es'), date: todayISO(), banca, theme, maxScore, kFactor, lines: estLines, text, finalScore, result };
+      state.essays.unshift(es);
+      ui.essayImgBase64 = null; ui.essayImgMime = null; ui.essayImgPreview = null;
+      saveState();
+      renderRedacoes();
+      viewEssayModal(es.id);
+    }
+
+    function viewEssayModal(id) {
+      const es = state.essays.find(x => x.id === id);
+      if (!es) return;
+      openModal(`
+        <div class="row-between" style="margin-bottom:10px;">
+          <div>
+            <div class="xs muted" style="font-weight:700;">${escapeHtml(es.banca)} • ${formatDateBR(es.date)}</div>
+            <h3 class="sec-title">Nota Final: <span style="color:#10B981;">${es.finalScore} / ${es.maxScore}</span></h3>
+          </div>
+          <button class="icon-btn" onclick="closeModal()"><i data-lucide="x" width="16" height="16"></i></button>
+        </div>
+        <div class="stack small">
+          ${es.banca.includes('CESPE') ? `
+            <div class="mono xs" style="padding:10px; border-radius:12px; background:var(--grad-soft); border:1px solid var(--border);">
+              NC = N - (k × NE / TL) = ${es.result.contentScore} - (${es.kFactor} × ${es.result.errorCount} / ${es.lines}) = <strong>${es.finalScore}</strong>
+            </div>
+          ` : ''}
+          <div style="padding:10px; border-radius:12px; background:var(--surface-2);"><strong>Tema:</strong> ${escapeHtml(es.theme)}</div>
+          <div style="padding:10px; border-radius:12px; background:rgba(16,185,129,0.12);"><strong>Pontos Fortes:</strong> ${escapeHtml(es.result.strengths)}</div>
+          <div style="padding:10px; border-radius:12px; background:rgba(245,158,11,0.14);"><strong>A Melhorar:</strong> ${escapeHtml(es.result.improvements)}</div>
+        </div>
+      `);
+    }
+
+    /* =====================================================================
+     * 16. ABA 9: SIMULADOS CRONOMETRADOS
+     * ===================================================================== */
+    function renderSimulados() {
+      const isDark = state.theme === 'dark';
+      const tickColor = isDark ? '#B6A6DC' : '#65548A';
+      const gridColor = isDark ? 'rgba(182,166,220,0.12)' : 'rgba(101,84,138,0.12)';
+      const avg = state.simulados.length ? (state.simulados.reduce((a, b) => a + Number(b.pct || 0), 0) / state.simulados.length).toFixed(1) : '0.0';
+      const best = state.simulados.length ? Math.max(...state.simulados.map(s => Number(s.pct || 0))).toFixed(1) : '0.0';
+
+      document.getElementById('tab-simulados').innerHTML = `
+        <div class="stack">
+          <div class="grid-2">
+            <div class="card stack">
+              <h2 class="sec-title"><i data-lucide="timer" width="18" height="18" style="color:#10B981"></i> Simulado Cronometrado ao Vivo</h2>
+              <div class="mono" id="sim-clock" style="font-size:2rem; font-weight:800; text-align:center; color:var(--violet);">${formatClock(ui.simSecondsLeft)}</div>
+              <div class="auto-grid">
+                <input class="input" value="${escapeHtml(ui.simConfig.title)}" oninput="ui.simConfig.title=this.value" placeholder="Título" />
+                <input class="input" type="number" min="10" max="360" value="${ui.simConfig.durationMin}" onchange="ui.simConfig.durationMin=Number(this.value); ui.simSecondsLeft=this.value*60; renderSimulados();" title="Duração (min)" />
+              </div>
+              <div class="row-wrap" style="justify-content:center;">
+                <button class="btn btn-primary" onclick="toggleSimTimer()">${ui.simRunning ? 'Pausar' : 'Iniciar Prova'}</button>
+                <button class="btn btn-soft" onclick="resetSimTimer()">Resetar</button>
+                <button class="btn btn-emerald" onclick="openNewSimuladoModal()">Registrar Resultado</button>
+              </div>
+            </div>
+
+            <div class="card stack">
+              <h2 class="sec-title"><i data-lucide="trophy" width="18" height="18" style="color:#F59E0B"></i> Desempenho em Simulados</h2>
+              <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+                <div style="padding:10px; border-radius:12px; background:var(--surface-2);"><div class="xs muted">Total</div><div class="kpi-val">${state.simulados.length}</div></div>
+                <div style="padding:10px; border-radius:12px; background:var(--surface-2);"><div class="xs muted">Média</div><div class="kpi-val" style="color:var(--violet);">${avg}%</div></div>
+                <div style="padding:10px; border-radius:12px; background:var(--surface-2);"><div class="xs muted">Melhor</div><div class="kpi-val" style="color:#10B981;">${best}%</div></div>
+              </div>
+              <div class="chart-wrap" style="height:170px;"><canvas id="chart-simulados"></canvas></div>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <h3 class="sec-title">Histórico de Simulados</h3>
+              <button class="btn btn-primary btn-sm" onclick="openNewSimuladoModal()">+ Novo Registro</button>
+            </div>
+            ${state.simulados.length === 0 ? `<p class="small muted">Nenhum simulado registrado ainda.</p>` : `
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Data</th><th>Simulado</th><th>Banca</th><th>C/E/B</th><th>Líquida</th><th>%</th></tr></thead>
+                  <tbody>
+                    ${state.simulados.map(s => `
+                      <tr>
+                        <td>${formatDateBR(s.date)}</td>
+                        <td><strong>${escapeHtml(s.title)}</strong></td>
+                        <td>${escapeHtml(s.banca)}</td>
+                        <td class="mono">${s.right}/${s.wrong}/${s.blank}</td>
+                        <td class="mono"><strong>${s.netScore}</strong></td>
+                        <td><span class="badge" style="background:rgba(16,185,129,0.16); color:#10B981;">${s.pct}%</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        destroyChart('simulados');
+        const c = document.getElementById('chart-simulados');
+        if (!c || !state.simulados.length) return;
+        const items = [...state.simulados].reverse();
+        chartStore.simulados = new Chart(c, {
+          type: 'line',
+          data: {
+            labels: items.map(x => formatDateBR(x.date).slice(0, 5)),
+            datasets: [{ label: '% Acerto', data: items.map(x => Number(x.pct)), borderColor: '#10B981', backgroundColor: 'rgba(16,185,129,0.15)', fill: true, tension: 0.35 }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor } }, x: { grid: { display: false }, ticks: { color: tickColor } } }
+          }
+        });
+      }, 0);
+    }
+
+    function toggleSimTimer() {
+      if (ui.simRunning) { clearInterval(ui.simInterval); ui.simRunning = false; }
+      else {
+        ui.simRunning = true;
+        ui.simInterval = setInterval(() => {
+          if (ui.simSecondsLeft > 0) ui.simSecondsLeft--;
+          else { clearInterval(ui.simInterval); ui.simRunning = false; showToast('Tempo de simulado encerrado!', 'warning'); }
+          const el = document.getElementById('sim-clock');
+          if (el) el.textContent = formatClock(ui.simSecondsLeft);
+        }, 1000);
+      }
+      renderSimulados();
+    }
+
+    function resetSimTimer() {
+      clearInterval(ui.simInterval);
+      ui.simRunning = false;
+      ui.simSecondsLeft = (ui.simConfig.durationMin || 240) * 60;
+      renderSimulados();
+    }
+
+    function openNewSimuladoModal() {
+      openModal(`
+        <h3 class="sec-title" style="margin-bottom:10px;">Registrar Resultado de Simulado</h3>
+        <form onsubmit="submitSimulado(event)" class="stack">
+          <input class="input" name="title" required value="${escapeHtml(ui.simConfig.title)}" placeholder="Ex: 1º Simulado PMPE" />
+          <div class="grid-2" style="gap:8px;">
+            <input class="input" type="date" name="date" required value="${todayISO()}" />
+            <select class="select" name="banca"><option>CESPE/Cebraspe</option><option>Múltipla Escolha</option></select>
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <div><label class="label">Certas</label><input class="input" type="number" name="right" min="0" required value="40" /></div>
+            <div><label class="label">Erradas</label><input class="input" type="number" name="wrong" min="0" required value="12" /></div>
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <div><label class="label">Em Branco</label><input class="input" type="number" name="blank" min="0" value="8" /></div>
+            <div><label class="label">Duração (min)</label><input class="input" type="number" name="durationMin" min="1" value="${ui.simConfig.durationMin}" /></div>
+          </div>
+          <button type="submit" class="btn btn-primary">Salvar Simulado</button>
+        </form>
+      `);
+    }
+
+    function submitSimulado(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const right = Number(fd.get('right')) || 0;
+      const wrong = Number(fd.get('wrong')) || 0;
+      const blank = Number(fd.get('blank')) || 0;
+      const total = Math.max(1, right + wrong + blank);
+      const banca = fd.get('banca');
+      const netScore = banca.includes('CESPE') ? (right - wrong) : right;
+      const pct = Math.max(0, Math.round((netScore / total) * 1000) / 10);
+      state.simulados.unshift({
+        id: uid('sim'), date: fd.get('date'), title: fd.get('title').trim(), banca,
+        total, right, wrong, blank, netScore, pct, durationMin: Number(fd.get('durationMin')) || 240
+      });
+      saveState(); closeModal(); showToast('Simulado salvo no histórico!'); renderSimulados();
+    }
+
+    /* =====================================================================
+     * 17. MODAIS GLOBAIS: CONFIGURAR IA, ATALHO/PWA, BACKUP JSON & DEMO
+     * ===================================================================== */
+    function openAiConfigModal(notice = '') {
+      const savedKey = getStoredApiKey();
+      const savedModel = localStorage.getItem(AI_MODEL_STORAGE) || state.customModel || '';
+
+      openModal(`
+        <div class="row-between" style="margin-bottom:10px;">
+          <h3 class="sec-title"><i data-lucide="key-round" width="18" height="18" style="color:var(--violet)"></i> Configurar IA • Google AI Studio</h3>
+          <button class="icon-btn" onclick="closeModal()"><i data-lucide="x" width="16" height="16"></i></button>
+        </div>
+        <div class="stack small">
+          <p class="xs muted" style="margin:0;">Sua chave fica salva <strong>somente neste aparelho</strong> (localStorage) e não é incluída ao exportar backup JSON.</p>
+          <div id="ai-cfg-status" style="display:${notice ? 'block' : 'none'}; padding:9px 11px; border-radius:10px; font-size:0.76rem; font-weight:700; background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.35); color:#F59E0B;">${escapeHtml(notice)}</div>
+          <div>
+            <label class="label">Chave de API do Google AI Studio</label>
+            <div style="display:flex; gap:6px;">
+              <input id="ai-cfg-key" class="input" type="password" autocomplete="off" value="${escapeHtml(savedKey)}" placeholder="Cole sua chave de API aqui" />
+              <button type="button" class="btn btn-soft btn-sm" style="flex-shrink:0;" onclick="toggleAiKeyVisibility(this)">Ver</button>
+            </div>
+          </div>
+          <div>
+            <label class="label">ID do modelo Gemini ativo (opcional)</label>
+            <input id="ai-cfg-model" class="input" type="text" autocomplete="off" value="${escapeHtml(savedModel)}" placeholder="Padrão: ${DEFAULT_AI_MODEL}" />
+            <div class="xs muted" style="margin-top:4px;">Se der erro 404, cole aqui o ID exato do modelo ativo exibido no Google AI Studio.</div>
+          </div>
+          <div class="row-wrap">
+            <button type="button" id="ai-cfg-test-btn" class="btn btn-soft" onclick="testAiConnection()">Testar conexão</button>
+            <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveAiConfig()">Salvar</button>
+          </div>
+          <div class="row-between" style="padding-top:6px; border-top:1px solid var(--border);">
+            <button type="button" class="btn btn-rose btn-sm" onclick="clearAiConfig()">Apagar chave</button>
+            ${deferredPrompt ? `<button type="button" class="btn btn-emerald btn-sm" onclick="installPWA()">Instalar no tablet</button>` : `<span class="xs muted">${savedKey ? 'Chave salva no aparelho' : 'Nenhuma chave configurada'}</span>`}
+          </div>
+        </div>
+      `);
+    }
+
+    function toggleAiKeyVisibility(btn) {
+      const inp = document.getElementById('ai-cfg-key');
+      if (!inp) return;
+      const isPwd = inp.type === 'password';
+      inp.type = isPwd ? 'text' : 'password';
+      btn.textContent = isPwd ? 'Ocultar' : 'Ver';
+    }
+
+    function setAiCfgStatus(msg, ok) {
+      const box = document.getElementById('ai-cfg-status');
+      if (!box) return;
+      box.style.display = msg ? 'block' : 'none';
+      box.textContent = msg || '';
+      box.style.background = ok ? 'rgba(16,185,129,0.16)' : 'rgba(244,63,94,0.16)';
+      box.style.border = ok ? '1px solid rgba(16,185,129,0.35)' : '1px solid rgba(244,63,94,0.35)';
+      box.style.color = ok ? '#10B981' : '#FB7185';
+    }
+
+    async function testAiConnection() {
+      const k = (document.getElementById('ai-cfg-key')?.value || '').trim();
+      const m = (document.getElementById('ai-cfg-model')?.value || '').replace(/^models\//, '').trim() || DEFAULT_AI_MODEL;
+      if (!k) { setAiCfgStatus('Cole uma chave de API antes de testar.', false); return; }
+
+      const btn = document.getElementById('ai-cfg-test-btn');
+      if (btn) btn.disabled = true;
+      setAiCfgStatus(`Testando modelo "${m}"...`, true);
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(k)}`;
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: 'Responda apenas: OK' }] }] })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        }
+        setAiCfgStatus(`Conexão funcionando com "${m}"! Clique em Salvar.`, true);
+      } catch (err) {
+        setAiCfgStatus(`Falha: ${err.message || err}`, false);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function saveAiConfig() {
+      const k = (document.getElementById('ai-cfg-key')?.value || '').trim();
+      const m = (document.getElementById('ai-cfg-model')?.value || '').replace(/^models\//, '').trim();
+      if (!k) { setAiCfgStatus('Cole sua chave de API antes de salvar.', false); return; }
+      localStorage.setItem(AI_KEY_STORAGE, k);
+      state.customApiKey = k;
+      if (m) {
+        localStorage.setItem(AI_MODEL_STORAGE, m);
+        state.customModel = m;
+      } else {
+        localStorage.removeItem(AI_MODEL_STORAGE);
+        state.customModel = '';
+      }
+      saveState();
+      updateAiKeyBadge();
+      closeModal();
+      showToast('Chave da IA salva neste aparelho!');
+    }
+
+    function clearAiConfig() {
+      localStorage.removeItem(AI_KEY_STORAGE);
+      localStorage.removeItem(AI_MODEL_STORAGE);
+      state.customApiKey = '';
+      state.customModel = '';
+      saveState();
+      updateAiKeyBadge();
+      const kEl = document.getElementById('ai-cfg-key');
+      const mEl = document.getElementById('ai-cfg-model');
+      if (kEl) kEl.value = '';
+      if (mEl) mEl.value = '';
+      setAiCfgStatus('Chave removida deste aparelho.', true);
+    }
+
+    function openInstallModal() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      openModal(`
+        <div class="row-between" style="margin-bottom:12px;">
+          <h3 class="sec-title"><i data-lucide="smartphone" width="18" height="18" style="color:var(--violet)"></i> Instalar no Tablet / Celular</h3>
+          <button class="icon-btn" onclick="closeModal()"><i data-lucide="x" width="16" height="16"></i></button>
+        </div>
+        <div class="stack small">
+          ${isStandalone ? `<div style="padding:10px 12px; border-radius:12px; background:rgba(16,185,129,0.16); color:#10B981; font-weight:700;">O Mentorix já está rodando instalado em tela cheia!</div>` : ''}
+          <button id="pwa-install-btn" class="btn btn-primary" style="display:${deferredPrompt ? 'inline-flex' : 'none'};" onclick="installPWA()">Instalar Mentorix Agora</button>
+          <div style="padding:12px; border-radius:14px; background:var(--surface-2);">
+            <strong>Tablet / Celular Android (Chrome):</strong> abra pelo link HTTPS, toque em <strong>⋮</strong> → <strong>"Instalar aplicativo"</strong> (ou "Adicionar à tela inicial").
+          </div>
+          <div style="padding:12px; border-radius:14px; background:var(--surface-2);">
+            <strong>iPad / iPhone (Safari):</strong> abra pelo link HTTPS, toque em <strong>Compartilhar</strong> → <strong>"Adicionar à Tela de Início"</strong> → <strong>Adicionar</strong>.
+          </div>
+        </div>
+      `);
+    }
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      closeModal();
+    }
+
+    function openBackupModal() {
+      openModal(`
+        <div class="row-between" style="margin-bottom:12px;">
+          <h3 class="sec-title"><i data-lucide="database" width="18" height="18" style="color:var(--violet)"></i> Backup dos Estudos</h3>
+          <button class="icon-btn" onclick="closeModal()"><i data-lucide="x" width="16" height="16"></i></button>
+        </div>
+        <div class="stack small">
+          <div class="grid-2" style="gap:8px;">
+            <button class="btn btn-emerald" onclick="exportBackupJSON()">Exportar JSON</button>
+            <button class="btn btn-primary" onclick="document.getElementById('import-json-file').click()">Importar JSON</button>
+          </div>
+          <button class="btn btn-soft" onclick="openAiConfigModal()">
+            <i data-lucide="key-round" width="15" height="15"></i>
+            <span>Configurar Chave e Modelo da IA</span>
+          </button>
+          <p class="xs muted" style="margin:0;">O arquivo JSON exportado guarda todo o seu histórico (horas, editais, revisões, erros, flashcards, redações e simulados) <strong>sem incluir</strong> sua chave da API.</p>
+          <button class="btn btn-rose btn-sm" onclick="resetAllData()">Resetar Dados de Estudo</button>
+        </div>
+      `);
+    }
+
+    function exportBackupJSON() {
+      const { customApiKey, ...safeState } = state;
+      const blob = new Blob([JSON.stringify(safeState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `mentorix-backup-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Backup exportado (sem a chave da API)!');
+    }
+
+    function handleImportJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(String(r.result));
+          const keepKey = localStorage.getItem(AI_KEY_STORAGE) || state.customApiKey || '';
+          const keepModel = localStorage.getItem(AI_MODEL_STORAGE) || state.customModel || '';
+          state = {
+            ...defaultState(),
+            ...parsed,
+            customApiKey: parsed.customApiKey || keepKey,
+            customModel: parsed.customModel || keepModel,
+            examTarget: { ...defaultState().examTarget, ...(parsed.examTarget || {}) },
+            cycle: { ...defaultState().cycle, ...(parsed.cycle || {}) },
+          };
+          saveState(); applyTheme(); closeModal(); renderActiveTab();
+          showToast('Backup importado com sucesso!');
+        } catch {
+          showToast('Arquivo JSON inválido.', 'error');
+        }
+      };
+      r.readAsText(file);
+    }
+
+    function resetAllData() {
+      const keepKey = localStorage.getItem(AI_KEY_STORAGE) || state.customApiKey || '';
+      const keepModel = localStorage.getItem(AI_MODEL_STORAGE) || state.customModel || '';
+      state = defaultState();
+      state.customApiKey = keepKey;
+      state.customModel = keepModel;
+      saveState();
+      closeModal();
+      applyTheme();
+      switchTab('hoje');
+      showToast('Dados de estudo resetados (chave da IA mantida).', 'info');
+    }
+
+    function confirmLoadDemo() {
+      const y = new Date().getFullYear();
+      const subs = ['Português', 'Direito Constitucional', 'Direito Administrativo', 'Direito Penal', 'Informática', 'Raciocínio Lógico/Matemática'];
+      const demoSessions = [];
+      for (let m = 0; m < 12; m++) {
+        for (let k = 0; k < 8; k++) {
+          const day = Math.min(28, 2 + k * 3);
+          const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          demoSessions.push({
+            id: uid('dm'), date: iso, time: k % 2 ? '19:30' : '08:00',
+            subject: subs[(m + k) % subs.length], subtopic: 'Tópico de estudo demo',
+            durationMin: [60, 90, 120, 150][(m + k) % 4], type: k % 2 ? 'Questões' : 'Teoria',
+            questions: k % 2 ? 20 : 10, correct: k % 2 ? 16 : 8, notes: ''
+          });
+        }
+      }
+      demoSessions.push({ id: uid('dm'), date: todayISO(), time: '07:30', subject: 'Português', subtopic: 'Concordância Verbal', durationMin: 60, type: 'Teoria', questions: 15, correct: 13, notes: 'Ótimo rendimento.' });
+      demoSessions.push({ id: uid('dm'), date: todayISO(), time: '14:00', subject: 'Direito Constitucional', subtopic: 'Art. 5º — Garantias', durationMin: 50, type: 'Questões', questions: 20, correct: 17, notes: '' });
+
+      state.sessions = demoSessions;
+      state.reviews = [
+        { id: uid('rev'), subject: 'Português', subtopic: 'Regência e Crase', stageIndex: 0, dueDate: todayISO(), completed: false, history: [] },
+        { id: uid('rev'), subject: 'Direito Penal', subtopic: 'Teoria do Crime', stageIndex: 1, dueDate: addDaysISO(todayISO(), -1), completed: false, history: [] },
+      ];
+      state.errors = [
+        { id: uid('err'), date: todayISO(), subject: 'Direito Administrativo', subtopic: 'Atos', banca: 'CESPE/Cebraspe', statement: 'Atos discricionários não admitem controle judicial.', myAnswer: 'C', correctAnswer: 'E', reason: 'Pegadinha da banca', note: 'Admitem controle de legalidade e razoabilidade.', status: 'Pendente', aiTip: '' }
+      ];
+      state.flashcards = [
+        { id: uid('fc'), subject: 'Direito Constitucional', subtopic: 'Art. 5º', front: 'Quais crimes são imprescritíveis na CF/88?', back: 'Racismo (RA) e Ação de Grupos Armados (AÇÃO) = RAÇÃO.', nextDue: todayISO(), intervalDays: 1, reps: 0 },
+        { id: uid('fc'), subject: 'Português', subtopic: 'Crase', front: 'Ocorre crase antes de verbo?', back: 'NUNCA ocorre crase antes de verbo!', nextDue: todayISO(), intervalDays: 1, reps: 0 },
+      ];
+      state.simulados = [
+        { id: uid('sim'), date: addDaysISO(todayISO(), -14), title: 'Simulado 1', banca: 'CESPE/Cebraspe', total: 60, right: 38, wrong: 14, blank: 8, netScore: 24, pct: 40, durationMin: 240 },
+        { id: uid('sim'), date: addDaysISO(todayISO(), -3), title: 'Simulado 2', banca: 'CESPE/Cebraspe', total: 60, right: 45, wrong: 8, blank: 7, netScore: 37, pct: 61.7, durationMin: 230 },
+      ];
+      saveState();
+      showToast('Dados demo carregados em todo o Mentorix!');
+      renderActiveTab();
+    }
+
+    /* =====================================================================
+     * 18. INICIALIZAÇÃO
+     * ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      registerServiceWorker();
+      switchTab(state.activeTab || 'hoje');
+    });
+  </script>
+</body>
+</html>
