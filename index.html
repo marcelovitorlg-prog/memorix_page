@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mentorix — Controle de Estudos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#F5F3FF',
+              100: '#EDE9FE',
+              200: '#DDD6FE',
+              500: '#8B5CF6',
+              600: '#7C3AED',
+              700: '#6D28D9',
+              800: '#5B21B6',
+            }
+          }
+        }
+      }
+    };
+    if (localStorage.getItem('mentorix_theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <style>
+    body { transition: background-color 0.25s ease, color 0.25s ease; }
+    @keyframes progressLoad {
+      0% { width: 0%; }
+      60% { width: 72%; }
+      100% { width: 100%; }
+    }
+    .splash-bar { animation: progressLoad 1.3s ease-out forwards; }
+  </style>
+  <meta name="theme-color" content="#6D28D9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mentorix" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+</head>
+<body class="bg-[#F8F7FC] text-[#1E1B2E] dark:bg-[#0F0D1A] dark:text-[#F3F0FF] min-h-screen font-sans antialiased">
+
+  <!-- Splash Screen -->
+  <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F8F7FC] dark:bg-[#0F0D1A] transition-opacity duration-500">
+    <div class="mb-5">
+      <!-- Minimalist Orange Line-Art Fox Mascot -->
+      <svg class="w-24 h-24" viewBox="0 0 100 100" fill="none" stroke="#F97316" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 42 L18 16 L40 30 Q50 26 60 30 L82 16 L78 42 Q82 64 50 82 Q18 64 22 42 Z" />
+        <path d="M24 38 L34 26" stroke="#EA580C" stroke-width="2" />
+        <path d="M76 38 L66 26" stroke="#EA580C" stroke-width="2" />
+        <circle cx="38" cy="50" r="2.2" fill="#F97316" stroke="none" />
+        <circle cx="62" cy="50" r="2.2" fill="#F97316" stroke="none" />
+        <path d="M46 64 L50 68 L54 64" />
+        <path d="M50 68 L50 82" stroke-width="2.2" />
+      </svg>
+    </div>
+    <h1 class="text-3xl font-extrabold tracking-tight text-brand-700 dark:text-brand-500">Mentorix</h1>
+    <p class="text-sm text-slate-500 dark:text-[#A59FC2] mt-1 mb-6">Seu foco, no seu ritmo</p>
+    <div class="w-52 h-1.5 bg-slate-200 dark:bg-[#2D2645] rounded-full overflow-hidden">
+      <div class="h-full bg-brand-600 rounded-full splash-bar"></div>
+    </div>
+  </div>
+
+  <!-- Layout -->
+  <div class="flex min-h-screen">
+    <!-- Sidebar Desktop -->
+    <aside class="hidden md:flex md:flex-col w-64 border-r border-slate-200/80 dark:border-[#2D2645] bg-white dark:bg-[#1A1629] p-5 justify-between sticky top-0 h-screen">
+      <div>
+        <div class="flex items-center gap-3 mb-8 px-1">
+          <svg class="w-9 h-9 shrink-0" viewBox="0 0 100 100" fill="none" stroke="#F97316" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 42 L18 16 L40 30 Q50 26 60 30 L82 16 L78 42 Q82 64 50 82 Q18 64 22 42 Z" />
+            <circle cx="38" cy="50" r="3" fill="#F97316" stroke="none" />
+            <circle cx="62" cy="50" r="3" fill="#F97316" stroke="none" />
+            <path d="M46 64 L50 68 L54 64" />
+          </svg>
+          <div>
+            <div class="font-extrabold text-xl tracking-tight text-brand-700 dark:text-brand-500 leading-none">Mentorix</div>
+            <span class="text-[11px] font-medium text-slate-400 dark:text-[#A59FC2]">Registro de Estudos</span>
+          </div>
+        </div>
+
+        <nav class="space-y-1.5" id="desktop-nav">
+          <button data-tab="estudar" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-colors bg-brand-600 text-white shadow-sm">
+            <span>Estudar</span>
+          </button>
+          <button data-tab="estatisticas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-colors text-slate-600 dark:text-[#A59FC2] hover:bg-slate-100 dark:hover:bg-[#251F3A]">
+            <span>Estatísticas</span>
+          </button>
+          <button data-tab="simulados" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-colors text-slate-600 dark:text-[#A59FC2] hover:bg-slate-100 dark:hover:bg-[#251F3A]">
+            <span>Simulados</span>
+          </button>
+          <button data-tab="materias" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-colors text-slate-600 dark:text-[#A59FC2] hover:bg-slate-100 dark:hover:bg-[#251F3A]">
+            <span>Matérias &amp; Metas</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-slate-200/80 dark:border-[#2D2645] flex items-center justify-between">
+        <span class="text-xs font-medium text-slate-500 dark:text-[#A59FC2]">Tema</span>
+        <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-[#251F3A] text-slate-700 dark:text-[#F3F0FF] hover:opacity-80 transition">
+          <span class="theme-label">Escuro</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Mobile Header -->
+      <header class="md:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-[#1A1629] border-b border-slate-200/80 dark:border-[#2D2645] sticky top-0 z-20">
+        <div class="flex items-center gap-2">
+          <svg class="w-7 h-7" viewBox="0 0 100 100" fill="none" stroke="#F97316" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 42 L18 16 L40 30 Q50 26 60 30 L82 16 L78 42 Q82 64 50 82 Q18 64 22 42 Z" />
+            <circle cx="38" cy="50" r="3" fill="#F97316" stroke="none" />
+            <circle cx="62" cy="50" r="3" fill="#F97316" stroke="none" />
+          </svg>
+          <span class="font-extrabold text-lg text-brand-700 dark:text-brand-500">Mentorix</span>
+        </div>
+        <button onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-[#251F3A]">
+          <span class="theme-label">Escuro</span>
+        </button>
+      </header>
+
+      <!-- Mobile Tabs -->
+      <nav class="md:hidden flex gap-1 p-2 bg-white dark:bg-[#1A1629] border-b border-slate-200/80 dark:border-[#2D2645] overflow-x-auto">
+        <button data-tab="estudar" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 text-white">Estudar</button>
+        <button data-tab="estatisticas" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#A59FC2]">Estatísticas</button>
+        <button data-tab="simulados" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#A59FC2]">Simulados</button>
+        <button data-tab="materias" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#A59FC2]">Matérias</button>
+      </nav>
+
+      <main class="p-4 md:p-8 max-w-5xl w-full mx-auto space-y-6">
+
+        <!-- Exam Countdown Banner -->
+        <div id="countdown-banner" class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-500">Contagem Regressiva</p>
+            <p id="countdown-text" class="text-sm md:text-base font-bold mt-0.5">Nenhum concurso cadastrado ainda.</p>
+          </div>
+          <button onclick="switchTab('materias')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-[#251F3A] text-brand-700 dark:text-brand-500 hover:opacity-80">
+            Gerenciar Concursos
+          </button>
+        </div>
+
+        <!-- TAB 1: ESTUDAR -->
+        <section id="tab-estudar" class="tab-panel space-y-6">
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-3xl p-6 md:p-8 shadow-sm">
+            <!-- Mode Switcher -->
+            <div class="flex flex-wrap justify-center gap-2 mb-6">
+              <button onclick="setTimerMode('manual')" id="mode-manual" class="mode-btn px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 text-white">Livre (Manual)</button>
+              <button onclick="setTimerMode('countdown')" id="mode-countdown" class="mode-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-[#251F3A] text-slate-600 dark:text-[#A59FC2]">Regressivo (Meta)</button>
+              <button onclick="setTimerMode('pomodoro')" id="mode-pomodoro" class="mode-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-[#251F3A] text-slate-600 dark:text-[#A59FC2]">Pomodoro</button>
+            </div>
+
+            <!-- Mode Options -->
+            <div id="opt-countdown" class="hidden max-w-xs mx-auto mb-5 text-center">
+              <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Duração desejada (minutos)</label>
+              <input id="countdown-minutes" type="number" min="1" value="60" onchange="resetTimerDisplay()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-center font-mono font-bold" />
+            </div>
+
+            <div id="opt-pomodoro" class="hidden grid grid-cols-3 gap-3 max-w-md mx-auto mb-5 text-center">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Foco (min)</label>
+                <input id="pomo-focus" type="number" min="1" value="25" onchange="resetTimerDisplay()" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-center font-mono font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Pausa (min)</label>
+                <input id="pomo-break" type="number" min="1" value="5" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-center font-mono font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Ciclos</label>
+                <input id="pomo-cycles" type="number" min="1" value="4" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-center font-mono font-bold" />
+              </div>
+            </div>
+
+            <!-- Subject & Subtopic Inputs -->
+            <div class="grid md:grid-cols-2 gap-4 max-w-2xl mx-auto mb-6">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1.5">Matéria (Assunto)</label>
+                <div class="flex items-center gap-2">
+                  <span id="active-subject-dot" class="w-4 h-4 rounded-full shrink-0 border border-slate-300 dark:border-slate-600" style="background:#7C3AED"></span>
+                  <input id="input-subject" list="subjects-datalist" placeholder="Digite ou selecione..." oninput="onSubjectInput()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                  <datalist id="subjects-datalist"></datalist>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1.5">Subassunto</label>
+                <div class="flex items-center gap-2">
+                  <span id="active-topic-dot" class="w-4 h-4 rounded-full shrink-0 border border-slate-300 dark:border-slate-600" style="background:#7C3AED"></span>
+                  <input id="input-topic" list="topics-datalist" placeholder="Digite ou selecione..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                  <datalist id="topics-datalist"></datalist>
+                </div>
+              </div>
+            </div>
+
+            <!-- Timer Display -->
+            <div class="text-center my-6">
+              <div id="pomo-status" class="text-xs font-bold uppercase tracking-widest text-brand-600 dark:text-brand-500 mb-2 hidden">Ciclo 1 — Foco</div>
+              <div id="timer-display" class="font-mono text-6xl md:text-7xl font-bold tracking-tight tabular-nums text-[#1E1B2E] dark:text-[#F3F0FF]">00:00:00</div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex justify-center gap-3">
+              <button id="btn-start" onclick="startTimer()" class="px-8 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition">Iniciar</button>
+              <button id="btn-pause" onclick="pauseTimer()" class="hidden px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md transition">Pausar</button>
+              <button id="btn-stop" onclick="openSaveModal()" class="hidden px-6 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md transition">Encerrar &amp; Salvar</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: ESTATÍSTICAS -->
+        <section id="tab-estatisticas" class="tab-panel hidden space-y-6">
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap gap-2">
+                <button onclick="setStatsRange('1d')" class="range-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white">1d</button>
+                <button onclick="setStatsRange('7d')" class="range-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-[#251F3A]">7d</button>
+                <button onclick="setStatsRange('30d')" class="range-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-[#251F3A]">30d</button>
+                <button onclick="setStatsRange('365d')" class="range-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-[#251F3A]">1 ano</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <input type="date" id="stats-start" onchange="setStatsRange('custom')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+                <span>até</span>
+                <input type="date" id="stats-end" onchange="setStatsRange('custom')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+                <input type="month" id="stats-month" onchange="setStatsRange('month')" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-100 dark:border-[#2D2645] flex items-center justify-between">
+              <span class="text-sm text-slate-500 dark:text-[#A59FC2]">Tempo total no período:</span>
+              <span id="stats-total-time" class="font-mono text-2xl font-bold text-brand-700 dark:text-brand-500">0h 00m</span>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 id="donut-title" class="font-bold text-sm">Distribuição por Matéria</h3>
+                <button id="donut-back-btn" onclick="resetDonutDrill()" class="hidden text-xs font-semibold text-brand-600 dark:text-brand-500">← Voltar</button>
+              </div>
+              <div class="relative h-64 flex items-center justify-center">
+                <canvas id="donutChart"></canvas>
+              </div>
+              <p class="text-[11px] text-slate-400 text-center mt-2">Clique em uma fatia para ver os subassuntos</p>
+            </div>
+            <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5">
+              <h3 class="font-bold text-sm mb-3">Evolução do Tempo (min)</h3>
+              <div class="relative h-64">
+                <canvas id="barChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5">
+            <h3 class="font-bold text-sm mb-4">Sessões Recentes</h3>
+            <div id="sessions-list" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: SIMULADOS -->
+        <section id="tab-simulados" class="tab-panel hidden space-y-6">
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-3xl p-6 md:p-8 text-center space-y-5">
+            <h2 class="text-xl font-extrabold">Ambiente de Simulado</h2>
+            <div class="grid sm:grid-cols-2 gap-4 max-w-lg mx-auto text-left">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Nome do Simulado</label>
+                <input id="sim-title" placeholder="Ex: Simulado 01" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Duração (minutos)</label>
+                <input id="sim-duration" type="number" min="1" value="300" onchange="resetSimTimer()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm font-mono font-bold" />
+              </div>
+            </div>
+            <div id="sim-display" class="font-mono text-6xl font-bold tabular-nums py-4">05:00:00</div>
+            <div class="flex justify-center gap-3">
+              <button id="sim-start-btn" onclick="startSimTimer()" class="px-7 py-2.5 rounded-xl bg-brand-600 text-white font-bold text-sm">Iniciar Prova</button>
+              <button id="sim-stop-btn" onclick="finishSimTimer()" class="hidden px-7 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-sm">Finalizar</button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5">
+            <h3 class="font-bold text-sm mb-3">Histórico de Simulados</h3>
+            <div id="simulados-list" class="space-y-3"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: MATÉRIAS & METAS -->
+        <section id="tab-materias" class="tab-panel hidden space-y-6">
+          <!-- Add Subject -->
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 space-y-4">
+            <h3 class="font-bold text-base">Cadastrar / Editar Matéria</h3>
+            <div class="flex flex-wrap gap-3">
+              <input id="new-subject-name" placeholder="Nome da matéria" class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm" />
+              <input type="color" id="new-subject-color" value="#7C3AED" class="w-12 h-10 rounded-lg border border-slate-200 dark:border-[#2D2645] cursor-pointer" />
+              <button onclick="addSubject()" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold text-sm">Salvar Matéria</button>
+            </div>
+            <div>
+              <p class="text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-2">Paleta rápida (24 cores)</p>
+              <div id="color-palette" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div id="subjects-manage-list" class="grid sm:grid-cols-2 gap-3 pt-2"></div>
+          </div>
+
+          <!-- Target Exams -->
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 space-y-4">
+            <h3 class="font-bold text-base">Concursos-Alvo (Contagem Regressiva)</h3>
+            <div class="flex flex-wrap gap-3">
+              <input id="new-exam-title" placeholder="Nome do concurso" class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm" />
+              <input id="new-exam-date" type="date" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm" />
+              <button onclick="addExam()" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold text-sm">Adicionar</button>
+            </div>
+            <div id="exams-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Backup -->
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-sm">Backup Local (JSON)</h3>
+              <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Exporte ou importe todos os seus dados com segurança.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="exportData()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#251F3A] text-xs font-bold">Exportar JSON</button>
+              <label class="px-4 py-2 rounded-xl bg-brand-50 dark:bg-[#251F3A] text-brand-700 dark:text-brand-500 text-xs font-bold cursor-pointer">
+                Importar JSON
+                <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Save Session Modal -->
+  <div id="save-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white dark:bg-[#1A1629] border border-slate-200 dark:border-[#2D2645] rounded-3xl p-6 max-w-md w-full space-y-4 shadow-xl">
+      <div class="flex items-center gap-3">
+        <svg class="w-10 h-10 shrink-0" viewBox="0 0 100 100" fill="none" stroke="#F97316" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 42 L18 16 L40 30 Q50 26 60 30 L82 16 L78 42 Q82 64 50 82 Q18 64 22 42 Z" />
+          <circle cx="38" cy="50" r="3" fill="#F97316" stroke="none" />
+          <circle cx="62" cy="50" r="3" fill="#F97316" stroke="none" />
+        </svg>
+        <div>
+          <h3 class="font-extrabold text-lg">Finalizar Sessão</h3>
+          <p id="modal-duration-text" class="text-sm font-mono font-bold text-brand-600 dark:text-brand-500">00:00:00</p>
+        </div>
+      </div>
+      <div class="text-xs space-y-1">
+        <p><span class="font-semibold">Matéria:</span> <span id="modal-subject-name"></span></p>
+        <p><span class="font-semibold">Subassunto:</span> <span id="modal-topic-name"></span></p>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Comentários (opcional)</label>
+        <textarea id="modal-comment" rows="3" placeholder="Ex: Parei na pág. 30, revisar artigos..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm"></textarea>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="discardSession()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-[#251F3A]">Descartar</button>
+        <button onclick="confirmSaveSession()" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Sessão</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mentorix_v3_clean';
+    const PALETTE_24 = [
+      '#7C3AED','#6D28D9','#4F46E5','#2563EB','#0284C7','#0891B2',
+      '#0D9488','#059669','#16A34A','#65A30D','#CA8A04','#D97706',
+      '#EA580C','#F97316','#DC2626','#E11D48','#DB2777','#C026D3',
+      '#9333EA','#6366F1','#3B82F6','#14B8A6','#84CC16','#64748B'
+    ];
+
+    let state = loadState();
+    let timerMode = 'manual';
+    let timerInterval = null;
+    let isRunning = false;
+    let elapsedSeconds = 0;
+    let targetSeconds = 0;
+    let pomoCycle = 1;
+    let pomoIsBreak = false;
+
+    let simInterval = null;
+    let simRemaining = 300 * 60;
+    let simPlanned = 300 * 60;
+
+    let statsRange = '1d';
+    let donutDrillSubject = null;
+    let donutChart = null;
+    let barChart = null;
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+      return { subjects: [], sessions: [], exams: [], simulados: [] };
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function updateThemeLabels() {
+      const isDark = document.documentElement.classList.contains('dark');
+      document.querySelectorAll('.theme-label').forEach(el => el.textContent = isDark ? 'Claro' : 'Escuro');
+    }
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('mentorix_theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      updateThemeLabels();
+      if (!document.getElementById('tab-estatisticas').classList.contains('hidden')) renderStats();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = btn.className
+          .replace(/bg-brand-600|text-white|text-slate-600|dark:text-\[#A59FC2\]|shadow-sm/g, '')
+          .trim() + (active ? ' bg-brand-600 text-white shadow-sm' : ' text-slate-600 dark:text-[#A59FC2]');
+      });
+      if (tabId === 'estatisticas') renderStats();
+      if (tabId === 'materias') renderManage();
+      if (tabId === 'simulados') renderSimulados();
+    }
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    function formatHMS(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function getOrCreateSubjectColor(name) {
+      const found = state.subjects.find(s => s.name.toLowerCase() === name.trim().toLowerCase());
+      return found ? found.color : '#7C3AED';
+    }
+
+    function onSubjectInput() {
+      const val = document.getElementById('input-subject').value.trim();
+      const subj = state.subjects.find(s => s.name.toLowerCase() === val.toLowerCase());
+      const color = subj ? subj.color : '#7C3AED';
+      document.getElementById('active-subject-dot').style.background = color;
+      document.getElementById('active-topic-dot').style.background = color;
+      const dl = document.getElementById('topics-datalist');
+      dl.innerHTML = '';
+      if (subj && subj.topics) {
+        subj.topics.forEach(t => {
+          const o = document.createElement('option');
+          o.value = t;
+          dl.appendChild(o);
+        });
+      }
+    }
+
+    function renderDatalists() {
+      const dl = document.getElementById('subjects-datalist');
+      dl.innerHTML = '';
+      state.subjects.forEach(s => {
+        const o = document.createElement('option');
+        o.value = s.name;
+        dl.appendChild(o);
+      });
+    }
+
+    function setTimerMode(mode) {
+      if (isRunning) pauseTimer();
+      timerMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => {
+        b.className = 'mode-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-[#251F3A] text-slate-600 dark:text-[#A59FC2]';
+      });
+      document.getElementById('mode-' + mode).className = 'mode-btn px-4 py-2 rounded-xl text-sm font-semibold bg-brand-600 text-white';
+      document.getElementById('opt-countdown').classList.toggle('hidden', mode !== 'countdown');
+      document.getElementById('opt-pomodoro').classList.toggle('hidden', mode !== 'pomodoro');
+      document.getElementById('pomo-status').classList.toggle('hidden', mode !== 'pomodoro');
+      resetTimerDisplay();
+    }
+
+    function resetTimerDisplay() {
+      elapsedSeconds = 0;
+      pomoCycle = 1;
+      pomoIsBreak = false;
+      if (timerMode === 'manual') {
+        document.getElementById('timer-display').textContent = '00:00:00';
+      } else if (timerMode === 'countdown') {
+        targetSeconds = (parseInt(document.getElementById('countdown-minutes').value) || 60) * 60;
+        document.getElementById('timer-display').textContent = formatHMS(targetSeconds);
+      } else {
+        targetSeconds = (parseInt(document.getElementById('pomo-focus').value) || 25) * 60;
+        document.getElementById('pomo-status').textContent = `Ciclo ${pomoCycle} — Foco`;
+        document.getElementById('timer-display').textContent = formatHMS(targetSeconds);
+      }
+    }
+
+    function startTimer() {
+      if (isRunning) return;
+      isRunning = true;
+      document.getElementById('btn-start').classList.add('hidden');
+      document.getElementById('btn-pause').classList.remove('hidden');
+      document.getElementById('btn-stop').classList.remove('hidden');
+      timerInterval = setInterval(() => {
+        if (timerMode === 'manual') {
+          elapsedSeconds++;
+          document.getElementById('timer-display').textContent = formatHMS(elapsedSeconds);
+        } else {
+          elapsedSeconds++;
+          const rem = targetSeconds - elapsedSeconds;
+          document.getElementById('timer-display').textContent = formatHMS(rem);
+          if (rem <= 0) {
+            if (timerMode === 'countdown') {
+              pauseTimer();
+              openSaveModal();
+            } else {
+              const totalCycles = parseInt(document.getElementById('pomo-cycles').value) || 4;
+              if (!pomoIsBreak) {
+                pomoIsBreak = true;
+                targetSeconds = (parseInt(document.getElementById('pomo-break').value) || 5) * 60;
+                elapsedSeconds = 0;
+                document.getElementById('pomo-status').textContent = `Ciclo ${pomoCycle} — Pausa`;
+              } else {
+                pomoIsBreak = false;
+                pomoCycle++;
+                if (pomoCycle > totalCycles) {
+                  pauseTimer();
+                  openSaveModal();
+                  return;
+                }
+                targetSeconds = (parseInt(document.getElementById('pomo-focus').value) || 25) * 60;
+                elapsedSeconds = 0;
+                document.getElementById('pomo-status').textContent = `Ciclo ${pomoCycle} — Foco`;
+              }
+            }
+          }
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      isRunning = false;
+      clearInterval(timerInterval);
+      document.getElementById('btn-start').classList.remove('hidden');
+      document.getElementById('btn-start').textContent = 'Retomar';
+      document.getElementById('btn-pause').classList.add('hidden');
+    }
+
+    function openSaveModal() {
+      pauseTimer();
+      const subj = document.getElementById('input-subject').value.trim() || 'Sem matéria';
+      const topic = document.getElementById('input-topic').value.trim() || 'Geral';
+      document.getElementById('modal-subject-name').textContent = subj;
+      document.getElementById('modal-topic-name').textContent = topic;
+      document.getElementById('modal-duration-text').textContent = formatHMS(elapsedSeconds || 60);
+      document.getElementById('modal-comment').value = '';
+      document.getElementById('save-modal').classList.remove('hidden');
+    }
+
+    function discardSession() {
+      document.getElementById('save-modal').classList.add('hidden');
+      document.getElementById('btn-start').textContent = 'Iniciar';
+      document.getElementById('btn-stop').classList.add('hidden');
+      resetTimerDisplay();
+    }
+
+    function confirmSaveSession() {
+      const subjName = document.getElementById('input-subject').value.trim() || 'Sem matéria';
+      const topicName = document.getElementById('input-topic').value.trim() || 'Geral';
+      const comment = document.getElementById('modal-comment').value.trim();
+      const duration = Math.max(1, elapsedSeconds);
+
+      let subj = state.subjects.find(s => s.name.toLowerCase() === subjName.toLowerCase());
+      if (!subj) {
+        subj = { id: Date.now().toString(), name: subjName, color: PALETTE_24[state.subjects.length % PALETTE_24.length], topics: [] };
+        state.subjects.push(subj);
+      }
+      if (!subj.topics.includes(topicName)) subj.topics.push(topicName);
+
+      state.sessions.unshift({
+        id: Date.now().toString(),
+        subjectId: subj.id,
+        subjectName: subj.name,
+        color: subj.color,
+        topic: topicName,
+        mode: timerMode,
+        durationSeconds: duration,
+        comment,
+        date: new Date().toISOString()
+      });
+      saveState();
+      renderDatalists();
+      discardSession();
+    }
+
+    // Countdown banner
+    function renderCountdown() {
+      const el = document.getElementById('countdown-text');
+      if (!state.exams.length) {
+        el.textContent = 'Nenhum concurso cadastrado ainda.';
+        return;
+      }
+      const now = new Date();
+      now.setHours(0,0,0,0);
+      const upcoming = [...state.exams]
+        .map(e => ({ ...e, diff: Math.ceil((new Date(e.date + 'T00:00:00') - now) / 86400000) }))
+        .sort((a,b) => a.diff - b.diff)[0];
+      el.textContent = upcoming.diff >= 0
+        ? `${upcoming.title} — faltam ${upcoming.diff} dia(s)`
+        : `${upcoming.title} — encerrado há ${Math.abs(upcoming.diff)} dia(s)`;
+    }
+
+    // Stats
+    function setStatsRange(r) {
+      statsRange = r;
+      donutDrillSubject = null;
+      renderStats();
+    }
+    function resetDonutDrill() {
+      donutDrillSubject = null;
+      renderStats();
+    }
+
+    function getFilteredSessions() {
+      const now = new Date();
+      return state.sessions.filter(s => {
+        const d = new Date(s.date);
+        if (statsRange === '1d') return d.toDateString() === now.toDateString();
+        if (statsRange === '7d') return (now - d) <= 7 * 86400000;
+        if (statsRange === '30d') return (now - d) <= 30 * 86400000;
+        if (statsRange === '365d') return (now - d) <= 365 * 86400000;
+        if (statsRange === 'custom') {
+          const st = document.getElementById('stats-start').value;
+          const en = document.getElementById('stats-end').value;
+          if (st && d < new Date(st + 'T00:00:00')) return false;
+          if (en && d > new Date(en + 'T23:59:59')) return false;
+          return true;
+        }
+        if (statsRange === 'month') {
+          const m = document.getElementById('stats-month').value;
+          if (!m) return true;
+          return s.date.startsWith(m);
+        }
+        return true;
+      });
+    }
+
+    function renderStats() {
+      const list = getFilteredSessions();
+      const totalSec = list.reduce((a, b) => a + b.durationSeconds, 0);
+      document.getElementById('stats-total-time').textContent = `${Math.floor(totalSec/3600)}h ${String(Math.floor((totalSec%3600)/60)).padStart(2,'0')}m`;
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#F3F0FF' : '#1E1B2E';
+
+      // Donut
+      const backBtn = document.getElementById('donut-back-btn');
+      const titleEl = document.getElementById('donut-title');
+      let labels = [], values = [], colors = [];
+      if (!donutDrillSubject) {
+        backBtn.classList.add('hidden');
+        titleEl.textContent = 'Distribuição por Matéria';
+        const map = {};
+        list.forEach(s => {
+          if (!map[s.subjectName]) map[s.subjectName] = { sec: 0, color: s.color };
+          map[s.subjectName].sec += s.durationSeconds;
+        });
+        Object.entries(map).forEach(([k,v]) => { labels.push(k); values.push(+(v.sec/60).toFixed(1)); colors.push(v.color); });
+      } else {
+        backBtn.classList.remove('hidden');
+        titleEl.textContent = `Subassuntos: ${donutDrillSubject}`;
+        const map = {};
+        list.filter(s => s.subjectName === donutDrillSubject).forEach(s => {
+          if (!map[s.topic]) map[s.topic] = { sec: 0, color: s.color };
+          map[s.topic].sec += s.durationSeconds;
+        });
+        Object.entries(map).forEach(([k,v]) => { labels.push(k); values.push(+(v.sec/60).toFixed(1)); colors.push(v.color); });
+      }
+
+      if (donutChart) donutChart.destroy();
+      donutChart = new Chart(document.getElementById('donutChart'), {
+        type: 'doughnut',
+        data: { labels: labels.length ? labels : ['Sem dados'], datasets: [{ data: values.length ? values : [1], backgroundColor: colors.length ? colors : [isDark ? '#2D2645' : '#E2E8F0'], borderColor: isDark ? '#1A1629' : '#FFFFFF', borderWidth: 2 }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elems) => {
+            if (!donutDrillSubject && elems.length && labels.length) {
+              donutDrillSubject = labels[elems[0].index];
+              renderStats();
+            }
+          },
+          plugins: { legend: { labels: { color: textColor } } }
+        }
+      });
+
+      // Bar
+      const dayMap = {};
+      list.forEach(s => {
+        const key = s.date.slice(0, 10);
+        dayMap[key] = (dayMap[key] || 0) + s.durationSeconds / 60;
+      });
+      const bLabels = Object.keys(dayMap).sort();
+      const bVals = bLabels.map(k => +dayMap[k].toFixed(1));
+      if (barChart) barChart.destroy();
+      barChart = new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: { labels: bLabels.length ? bLabels : ['Sem dados'], datasets: [{ label: 'Minutos', data: bVals.length ? bVals : [0], backgroundColor: '#7C3AED', borderRadius: 6 }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: textColor }, grid: { color: isDark ? '#2D2645' : '#F1F5F9' } },
+            y: { ticks: { color: textColor }, grid: { color: isDark ? '#2D2645' : '#F1F5F9' } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      // List
+      const container = document.getElementById('sessions-list');
+      if (!list.length) {
+        container.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Nenhuma sessão registrada neste período.</p>';
+        return;
+      }
+      container.innerHTML = list.map(s => `
+        <div class="p-3.5 rounded-xl border border-slate-100 dark:border-[#2D2645] flex flex-wrap justify-between gap-2 items-start">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full" style="background:${s.color}"></span>
+              <span class="font-bold text-sm">${s.subjectName}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full text-white font-semibold" style="background:${s.color}">${s.topic}</span>
+            </div>
+            ${s.comment ? `<p class="text-xs text-slate-500 dark:text-[#A59FC2] mt-1">${s.comment}</p>` : ''}
+          </div>
+          <div class="text-right">
+            <div class="font-mono font-bold text-sm">${formatHMS(s.durationSeconds)}</div>
+            <div class="text-[11px] text-slate-400">${new Date(s.date).toLocaleDateString('pt-BR')}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Simulados
+    function resetSimTimer() {
+      simPlanned = (parseInt(document.getElementById('sim-duration').value) || 300) * 60;
+      simRemaining = simPlanned;
+      document.getElementById('sim-display').textContent = formatHMS(simRemaining);
+    }
+    function startSimTimer() {
+      if (simInterval) return;
+      document.getElementById('sim-start-btn').classList.add('hidden');
+      document.getElementById('sim-stop-btn').classList.remove('hidden');
+      simInterval = setInterval(() => {
+        simRemaining--;
+        document.getElementById('sim-display').textContent = formatHMS(simRemaining);
+        if (simRemaining <= 0) finishSimTimer();
+      }, 1000);
+    }
+    function finishSimTimer() {
+      clearInterval(simInterval);
+      simInterval = null;
+      const title = document.getElementById('sim-title').value.trim() || 'Simulado';
+      const used = Math.max(0, simPlanned - simRemaining);
+      const note = prompt('Observações pós-simulado (opcional):') || '';
+      state.simulados.unshift({ id: Date.now().toString(), title, used, planned: simPlanned, note, date: new Date().toISOString() });
+      saveState();
+      document.getElementById('sim-start-btn').classList.remove('hidden');
+      document.getElementById('sim-stop-btn').classList.add('hidden');
+      resetSimTimer();
+      renderSimulados();
+    }
+    function renderSimulados() {
+      const el = document.getElementById('simulados-list');
+      if (!state.simulados.length) {
+        el.innerHTML = '<p class="text-sm text-slate-400 text-center py-4">Nenhum simulado realizado ainda.</p>';
+        return;
+      }
+      el.innerHTML = state.simulados.map(s => `
+        <div class="p-3 rounded-xl border border-slate-100 dark:border-[#2D2645] flex justify-between items-center">
+          <div>
+            <p class="font-bold text-sm">${s.title}</p>
+            ${s.note ? `<p class="text-xs text-slate-500 dark:text-[#A59FC2]">${s.note}</p>` : ''}
+          </div>
+          <div class="font-mono text-xs font-bold">${formatHMS(s.used)} / ${formatHMS(s.planned)}</div>
+        </div>
+      `).join('');
+    }
+
+    // Manage
+    function renderPalette() {
+      const el = document.getElementById('color-palette');
+      el.innerHTML = PALETTE_24.map(c => `<button type="button" onclick="document.getElementById('new-subject-color').value='${c}'" class="w-7 h-7 rounded-full border border-white/40 shadow-sm hover:scale-110 transition" style="background:${c}"></button>`).join('');
+    }
+    function addSubject() {
+      const name = document.getElementById('new-subject-name').value.trim();
+      const color = document.getElementById('new-subject-color').value;
+      if (!name) return;
+      const existing = state.subjects.find(s => s.name.toLowerCase() === name.toLowerCase());
+      if (existing) existing.color = color;
+      else state.subjects.push({ id: Date.now().toString(), name, color, topics: [] });
+      document.getElementById('new-subject-name').value = '';
+      saveState();
+      renderDatalists();
+      renderManage();
+    }
+    function deleteSubject(id) {
+      state.subjects = state.subjects.filter(s => s.id !== id);
+      saveState();
+      renderDatalists();
+      renderManage();
+    }
+    function addExam() {
+      const title = document.getElementById('new-exam-title').value.trim();
+      const date = document.getElementById('new-exam-date').value;
+      if (!title || !date) return;
+      state.exams.push({ id: Date.now().toString(), title, date });
+      document.getElementById('new-exam-title').value = '';
+      saveState();
+      renderCountdown();
+      renderManage();
+    }
+    function deleteExam(id) {
+      state.exams = state.exams.filter(e => e.id !== id);
+      saveState();
+      renderCountdown();
+      renderManage();
+    }
+    function renderManage() {
+      const sEl = document.getElementById('subjects-manage-list');
+      sEl.innerHTML = state.subjects.length ? state.subjects.map(s => `
+        <div class="p-3 rounded-xl border border-slate-100 dark:border-[#2D2645] flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="w-4 h-4 rounded-full" style="background:${s.color}"></span>
+            <span class="font-bold text-sm">${s.name}</span>
+          </div>
+          <button onclick="deleteSubject('${s.id}')" class="text-xs text-rose-500 font-semibold">Remover</button>
+        </div>
+      `).join('') : '<p class="text-sm text-slate-400">Nenhuma matéria cadastrada.</p>';
+
+      const eEl = document.getElementById('exams-list');
+      eEl.innerHTML = state.exams.length ? state.exams.map(e => `
+        <div class="p-3 rounded-xl border border-slate-100 dark:border-[#2D2645] flex items-center justify-between">
+          <span class="font-semibold text-sm">${e.title} <span class="text-xs text-slate-400">(${e.date})</span></span>
+          <button onclick="deleteExam('${e.id}')" class="text-xs text-rose-500 font-semibold">Remover</button>
+        </div>
+      `).join('') : '<p class="text-sm text-slate-400">Nenhum concurso cadastrado.</p>';
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mentorix-backup.json';
+      a.click();
+    }
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state = JSON.parse(e.target.result);
+        saveState();
+        renderDatalists();
+        renderCountdown();
+        renderManage();
+        alert('Backup importado com sucesso!');
+      };
+      reader.readAsText(file);
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      updateThemeLabels();
+      renderPalette();
+      renderDatalists();
+      renderCountdown();
+      setTimeout(() => {
+        const sp = document.getElementById('splash-screen');
+        sp.style.opacity = '0';
+        setTimeout(() => sp.style.display = 'none', 500);
+      }, 1400);
+    });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
