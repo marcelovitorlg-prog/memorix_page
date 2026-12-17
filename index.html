@@ -886,7 +886,40 @@
     .quiz-opt.selected { border-color: var(--violet); background: rgba(139, 92, 246, 0.14); font-weight: 700; }
     .quiz-opt.correct { border-color: #10B981; background: rgba(16, 185, 129, 0.16); color: #10B981; font-weight: 700; }
     .quiz-opt.wrong { border-color: #F43F5E; background: rgba(244, 63, 94, 0.16); color: #F43F5E; font-weight: 700; }
+
+    /* === BLOCO 2: MULTI-EDITAIS, GRADE, SIMULADOS, REPERTÓRIOS, IDIOMAS & PRINT A4 === */
+    #print-root { display: none; }
+    .subtab-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); }
+    .subtab-btn { border: none; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all .18s ease; }
+    .subtab-btn.active { background: var(--violet); color: #fff; box-shadow: 0 4px 12px rgba(124,58,237,.28); }
+    .tronco-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(6,182,212,.14); color: #06b6d4; border: 1px solid rgba(6,182,212,.3); cursor: pointer; }
+    .mini-exam-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-top: 10px; }
+    .mini-exam-card { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); border-radius: 12px; padding: 10px 12px; backdrop-filter: blur(6px); }
+    .mini-exam-bar { height: 5px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; margin-top: 6px; }
+    .mini-exam-bar > span { display: block; height: 100%; background: #34d399; border-radius: 99px; }
+    .schedule-grid { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+    .day-col { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; min-width: 150px; display: flex; flex-direction: column; gap: 8px; }
+    .shift-slot { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+    .shift-slot.status-ok { border-color: rgba(16,185,129,.55); background: rgba(16,185,129,.07); }
+    .shift-slot.status-partial { border-color: rgba(245,158,11,.55); background: rgba(245,158,11,.07); }
+    .shift-slot.status-repor { border-color: rgba(244,63,94,.55); background: rgba(244,63,94,.08); }
+    .blur-practice { filter: blur(5px); cursor: pointer; user-select: none; transition: filter .2s ease; }
+    .blur-practice.revealed, .blur-practice:hover { filter: none; }
+    .bubble-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 4px 10px; font-size: 0.72rem; }
+    .bubble-row { display: flex; align-items: center; gap: 4px; padding: 2px 4px; border-bottom: 1px solid #ddd; }
+    .bubble-dot { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; border: 1.3px solid #222; font-size: 0.62rem; font-weight: 700; color: #222; }
+    @media print {
+      body > *:not(#print-root) { display: none !important; }
+      #print-root { display: block !important; background: #fff !important; color: #111 !important; font-family: Arial, sans-serif !important; padding: 8mm !important; }
+      #print-root table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+      #print-root th, #print-root td { border: 1px solid #444; padding: 4px 6px; text-align: left; }
+      #print-root th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .print-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #222; padding-bottom: 6px; margin-bottom: 10px; }
+      .print-box { border: 1px solid #333; padding: 6px 8px; border-radius: 4px; margin-bottom: 8px; }
+    }
+
   </style>
+  <style id="dynamic-page-style"></style>
 </head>
 <body>
 
@@ -938,7 +971,9 @@
     <section id="tab-flashcards" class="tab-view"></section>
     <section id="tab-redacoes" class="tab-view"></section>
     <section id="tab-simulados" class="tab-view"></section>
+    <section id="tab-idiomas" class="tab-view"></section>
   </main>
+  <div id="print-root"></div>
 
   <!-- Mobile Bottom Navigation -->
   <nav class="mobile-nav" aria-label="Navegação mobile">
@@ -991,6 +1026,10 @@
         <button class="btn btn-soft" style="flex-direction:column; padding:14px 8px;" onclick="closeMoreSheet(); switchTab('simulados')">
           <i data-lucide="trophy" width="20" height="20" style="color:#10B981"></i>
           <span>Simulados</span>
+        </button>
+        <button class="btn btn-soft" style="flex-direction:column; padding:14px 8px;" onclick="closeMoreSheet(); switchTab('idiomas')">
+          <i data-lucide="languages" width="20" height="20" style="color:#06B6D4"></i>
+          <span>Idiomas</span>
         </button>
         <button class="btn btn-soft" style="flex-direction:column; padding:14px 8px;" onclick="closeMoreSheet(); openAiConfigModal()">
           <i data-lucide="key-round" width="20" height="20" style="color:#F59E0B"></i>
@@ -1083,6 +1122,7 @@
       { id: 'flashcards', label: 'Flashcards', icon: 'layers' },
       { id: 'redacoes', label: 'Redações', icon: 'pen-tool' },
       { id: 'simulados', label: 'Simulados', icon: 'trophy' },
+      { id: 'idiomas', label: 'Idiomas', icon: 'languages' },
     ];
 
     /* =====================================================================
@@ -3995,6 +4035,717 @@
       registerServiceWorker();
       switchTab(state.activeTab || 'hoje');
     });
+  
+    /* =====================================================================
+     * BLOCO 2: MULTI-EDITAIS, TRONCO COMUM, GRADE SEMANAL, SIMULADOS AVANÇADOS,
+     *          REDAÇÃO ESTRUTURADA + REPERTÓRIOS, IDIOMAS & IMPRESSÃO A4
+     * ===================================================================== */
+    const DEFAULT_REPERTORIOS = [
+      { id: 'rep_cf5', author: 'CF/88', title: 'Art. 5º — Direitos e Garantias Fundamentais', axis: 'Direitos Humanos', type: 'Legislação', text: 'Todos são iguais perante a lei, sem distinção de qualquer natureza, garantindo-se aos brasileiros e residentes no País a inviolabilidade do direito à vida, à liberdade, à igualdade, à segurança e à propriedade.', fav: true },
+      { id: 'rep_cf6', author: 'CF/88', title: 'Art. 6º — Direitos Sociais', axis: 'Social', type: 'Legislação', text: 'São direitos sociais a educação, a saúde, a alimentação, o trabalho, a moradia, o transporte, o lazer, a segurança, a previdência social, a proteção à maternidade e à infância, a assistência aos desamparados.', fav: false },
+      { id: 'rep_cf37', author: 'CF/88', title: 'Art. 37 — Princípios da Administração Pública (LIMPE)', axis: 'Administração', type: 'Legislação', text: 'A administração pública direta e indireta obedecerá aos princípios de legalidade, impessoalidade, moralidade, publicidade e eficiência.', fav: true },
+      { id: 'rep_cf144', author: 'CF/88', title: 'Art. 144 — Segurança Pública', axis: 'Segurança Pública', type: 'Legislação', text: 'A segurança pública, dever do Estado, direito e responsabilidade de todos, é exercida para a preservação da ordem pública e da incolumidade das pessoas e do patrimônio.', fav: true },
+      { id: 'rep_cf225', author: 'CF/88', title: 'Art. 225 — Meio Ambiente Ecologicamente Equilibrado', axis: 'Meio Ambiente', type: 'Legislação', text: 'Todos têm direito ao meio ambiente ecologicamente equilibrado, bem de uso comum do povo e essencial à sadia qualidade de vida.', fav: false },
+      { id: 'rep_beccaria', author: 'Cesare Beccaria', title: 'Dos Delitos e das Penas', axis: 'Segurança Pública', type: 'Filosofia', text: 'Para Beccaria, a certeza da punição e a proporcionalidade da pena são mais eficazes na prevenção do crime do que a sua severidade extrema.', fav: true },
+      { id: 'rep_hobbes', author: 'Thomas Hobbes', title: 'Contrato Social e Ordem', axis: 'Estado', type: 'Filosofia', text: 'Em O Leviatã, Hobbes defende que os indivíduos cedem parte de sua liberdade ao Estado para garantir a segurança coletiva e evitar o caos.', fav: false },
+      { id: 'rep_locke', author: 'John Locke', title: 'Direitos Naturais e Limite Estatal', axis: 'Estado', type: 'Filosofia', text: 'Segundo Locke, o Estado existe para proteger os direitos naturais à vida, à liberdade e à propriedade, devendo respeitar limites legais.', fav: false },
+      { id: 'rep_montesquieu', author: 'Montesquieu', title: 'Separação dos Poderes', axis: 'Estado', type: 'Filosofia', text: 'Em O Espírito das Leis, Montesquieu afirma que "só o poder freia o poder", base do sistema de freios e contrapesos democrático.', fav: false },
+      { id: 'rep_foucault', author: 'Michel Foucault', title: 'Vigiar e Punir', axis: 'Segurança Pública', type: 'Sociologia', text: 'Foucault analisa como as instituições disciplinares e o sistema prisional moldam comportamentos e reproduzem seletividade social.', fav: false },
+      { id: 'rep_durkheim', author: 'Émile Durkheim', title: 'Anomia Social', axis: 'Social', type: 'Sociologia', text: 'A anomia ocorre quando as normas sociais perdem força reguladora, gerando enfraquecimento da coesão e aumento de desvios e violências.', fav: true },
+      { id: 'rep_freire', author: 'Paulo Freire', title: 'Educação Transformadora', axis: 'Educação', type: 'Educação', text: 'Para Paulo Freire, a educação não transforma o mundo diretamente, mas transforma as pessoas que vão mudar o mundo.', fav: false },
+      { id: 'rep_bauman', author: 'Zygmunt Bauman', title: 'Modernidade Líquida', axis: 'Tecnologia', type: 'Sociologia', text: 'Bauman descreve a fragilidade dos laços sociais contemporâneos e a velocidade das mudanças em uma sociedade marcada pela incerteza.', fav: false },
+      { id: 'rep_bobbio', author: 'Norberto Bobbio', title: 'A Era dos Direitos', axis: 'Direitos Humanos', type: 'Filosofia', text: 'Bobbio sustenta que o maior desafio contemporâneo em relação aos direitos humanos não é justificá-los, mas protegê-los e efetivá-los.', fav: true },
+      { id: 'rep_jas', author: 'José Afonso da Silva', title: 'Aplicabilidade das Normas Constitucionais', axis: 'Estado', type: 'Doutrina', text: 'A eficácia plena, contida ou limitada das normas constitucionais demonstra que os direitos fundamentais exigem atuação estatal efetiva.', fav: false },
+      { id: 'rep_arendt', author: 'Hannah Arendt', title: 'Banalidade do Mal', axis: 'Direitos Humanos', type: 'Filosofia', text: 'Arendt alerta que violações graves podem ser cometidas por indivíduos comuns que renunciam ao pensamento crítico e apenas obedecem rotinas.', fav: false },
+    ];
+
+    const DEFAULT_GLOSSARY = [
+      { id: 'gl_1', term: 'Embarazada', lang: 'Espanhol', cat: 'Falso Cognato', literal: 'embaraçada', real: 'grávida', note: 'Um dos heterosemânticos mais cobrados em provas.' },
+      { id: 'gl_2', term: 'Exquisito', lang: 'Espanhol', cat: 'Falso Cognato', literal: 'esquisito', real: 'delicioso / refinado', note: 'No português tem sentido negativo; em espanhol é elogio.' },
+      { id: 'gl_3', term: 'Sin embargo', lang: 'Espanhol', cat: 'Conectivo', literal: 'sem embargo', real: 'no entanto / porém', note: 'Conjunção adversativa muito frequente em interpretação.' },
+      { id: 'gl_4', term: 'Aunque', lang: 'Espanhol', cat: 'Conectivo', literal: 'ainda que', real: 'embora / mesmo que', note: 'Concessiva; exige atenção ao modo verbal (indicativo/subjuntivo).' },
+      { id: 'gl_5', term: 'Todavía', lang: 'Espanhol', cat: 'Conectivo', literal: 'todavia', real: 'ainda', note: 'Cuidado! Não significa "porém" (aún / todavía = ainda).' },
+      { id: 'gl_6', term: 'Oficina', lang: 'Espanhol', cat: 'Falso Cognato', literal: 'oficina', real: 'escritório', note: 'Oficina mecânica em espanhol é "taller".' },
+      { id: 'gl_7', term: 'Apellido', lang: 'Espanhol', cat: 'Falso Cognato', literal: 'apelido', real: 'sobrenome', note: 'Apelido carinhoso em espanhol é "apodo".' },
+      { id: 'gl_8', term: 'Salir', lang: 'Espanhol', cat: 'Verbo/Expressão', literal: 'salir', real: 'sair', note: 'Verbo irregular no presente: salgo, sales, sale.' },
+      { id: 'gl_9', term: 'Llegar', lang: 'Espanhol', cat: 'Verbo/Expressão', literal: 'llegar', real: 'chegar', note: 'Muito comum em narrativas de prova.' },
+      { id: 'gl_10', term: 'Luego', lang: 'Espanhol', cat: 'Falso Cognato', literal: 'logo', real: 'depois / em seguida', note: 'Não significa "imediatamente" na maioria dos contextos.' },
+      { id: 'gl_11', term: 'Polvo', lang: 'Espanhol', cat: 'Falso Cognato', literal: 'polvo', real: 'poeira / pó', note: 'O animal polvo é "pulpo".' },
+      { id: 'gl_12', term: 'Rato', lang: 'Espanhol', cat: 'Falso Cognato', literal: 'rato', real: 'instante / momento', note: 'O roedor rato é "ratón".' },
+      { id: 'gl_13', term: 'Además', lang: 'Espanhol', cat: 'Conectivo', literal: 'ademais', real: 'além disso', note: 'Conectivo de adição para progressão textual.' },
+      { id: 'gl_14', term: 'Según el texto', lang: 'Espanhol', cat: 'Frase de Prova', literal: 'segundo o texto', real: 'de acordo com o texto', note: 'Comando clássico de compreensão textual literal.' },
+      { id: 'gl_15', term: 'Borrar', lang: 'Espanhol', cat: 'Falso Cognato', literal: 'borrar', real: 'apagar / excluir', note: 'Muito usado em textos sobre tecnologia e cotidiano.' },
+    ];
+
+    const DEFAULT_SCHEDULE_SLOTS = [
+      { id: 't1', label: '04:00 – 08:00', defaultSub: 'Direito / Teoria' },
+      { id: 't2', label: '10:00 – 12:00', defaultSub: 'Português / RL / Idiomas' },
+      { id: 't3', label: '14:00 – 17:00', defaultSub: 'Questões & Revisão' },
+    ];
+
+    function ensureBloco2State() {
+      if (!Array.isArray(state.examTargets) || !state.examTargets.length) {
+        const baseDate = state.examTarget?.date || addDaysISO(todayISO(), 95);
+        state.examTargets = [
+          { id: 'pmpe_cfo', name: state.examTarget?.name || 'PMPE - CFO', date: baseDate, weight: 70 },
+          { id: 'pmpe_sd', name: 'PMPE - Soldado', date: addDaysISO(todayISO(), 110), weight: 15 },
+          { id: 'pmal_sd', name: 'PMAL - Soldado', date: addDaysISO(todayISO(), 125), weight: 15 },
+        ];
+      }
+      if (!state.cycle) state.cycle = { weights: {}, pointer: 0, completedBlocks: [] };
+      if (!state.cycle.mode) state.cycle.mode = 'multi'; // 'multi' | 'active'
+      if (!state.cicloView) state.cicloView = 'rotativo'; // 'rotativo' | 'grade'
+      if (!state.weeklySchedule) {
+        state.weeklySchedule = { weekOffset: 0, shifts: DEFAULT_SCHEDULE_SLOTS, records: {} };
+      }
+      if (!Array.isArray(state.repertorios) || !state.repertorios.length) {
+        state.repertorios = JSON.parse(JSON.stringify(DEFAULT_REPERTORIOS));
+      }
+      if (!Array.isArray(state.hiddenRepertorios)) state.hiddenRepertorios = [];
+      if (!state.essayDraft) {
+        state.essayDraft = { mode: 'guiado', theme: '', banca: 'CESPE/Cebraspe', max: 30, k: 2, tl: '', p1: '', p2: '', p3: '', p4: '', livre: '' };
+      }
+      if (!Array.isArray(state.glossary)) state.glossary = JSON.parse(JSON.stringify(DEFAULT_GLOSSARY));
+      if (typeof state.glossaryPractice !== 'boolean') state.glossaryPractice = false;
+      if (!state.simSubTab) state.simSubTab = 'painel';
+      if (!state.redSubTab) state.redSubTab = 'corretor';
+      if (!state.digitalKey) {
+        state.digitalKey = { style: 'CE', count: 60, bands: '1-20:Português, 21-40:Direito Constitucional, 41-60:Direito Penal', answers: {}, keyStr: '' };
+      }
+      // Keep legacy examTarget synced
+      if (state.examTargets[0]) {
+        state.examTarget = { name: state.examTargets[0].name, date: state.examTargets[0].date };
+      }
+    }
+    ensureBloco2State();
+
+    // --- Helper: normalize text for Tronco Comum ---
+    function normTopicKey(s) {
+      return String(s || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function getTroncoComumMatches(subjectName, topicTitle = '') {
+      const k = normTopicKey(topicTitle || subjectName);
+      if (!k) return [];
+      const hits = [];
+      (state.editais || []).forEach(ed => {
+        (ed.subjects || []).forEach(sub => {
+          const sk = normTopicKey(sub.name);
+          if (!topicTitle) {
+            if (sk === k || sk.includes(k) || k.includes(sk)) {
+              hits.push({ editalId: ed.id, editalName: ed.name, subject: sub.name });
+            }
+          } else {
+            (sub.subtopics || []).forEach(st => {
+              const tk = normTopicKey(st.title);
+              if (tk === k || (k.length >= 6 && (tk.includes(k) || k.includes(tk)))) {
+                hits.push({ editalId: ed.id, editalName: ed.name, subject: sub.name, topic: st.title });
+              }
+            });
+          }
+        });
+      });
+      return hits;
+    }
+
+    function openTroncoComumModal() {
+      ensureBloco2State();
+      const map = new Map();
+      (state.editais || []).forEach(ed => {
+        (ed.subjects || []).forEach(sub => {
+          const key = normTopicKey(sub.name);
+          if (!map.has(key)) map.set(key, { name: sub.name, editais: new Set() });
+          map.get(key).editais.add(ed.name);
+        });
+      });
+      const shared = [...map.values()].filter(x => x.editais.size >= 2).sort((a, b) => b.editais.size - a.editais.size);
+      openModal(`
+        <div class="row-between" style="margin-bottom:12px;">
+          <h3 class="sec-title">🔗 Alinhamento de Tronco Comum (${shared.length} matérias)</h3>
+          <button class="icon-btn" onclick="closeModal()"><i data-lucide="x" width="16" height="16"></i></button>
+        </div>
+        <div class="small muted" style="margin-bottom:10px;">Matérias equivalentes detectadas automaticamente entre os ${state.editais.length} editais carregados.</div>
+        <div class="stack" style="max-height:55vh; overflow:auto; gap:8px;">
+          ${shared.map(item => `
+            <div style="padding:10px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);">
+              <div class="row-between">
+                <strong>${escapeHtml(item.name)}</strong>
+                <span class="tronco-badge">🔗 ${item.editais.size} editais</span>
+              </div>
+              <div class="xs muted" style="margin-top:4px;">${[...item.editais].map(escapeHtml).join(' • ')}</div>
+            </div>
+          `).join('') || '<p class="small muted">Nenhuma matéria repetida encontrada.</p>'}
+        </div>
+      `);
+    }
+
+    // --- Override ExamTarget Modal for Multi-Editais ---
+    openExamTargetModal = function() {
+      ensureBloco2State();
+      openModal(`
+        <div class="row-between" style="margin-bottom:14px;">
+          <h3 class="sec-title"><i data-lucide="calendar-heart" width="18" height="18" style="color:var(--violet)"></i> Múltiplos Editais & Pesos</h3>
+          <button class="icon-btn" onclick="closeModal()"><i data-lucide="x" width="16" height="16"></i></button>
+        </div>
+        <form onsubmit="saveMultiExamTargets(event)" class="stack">
+          <div id="multi-exam-rows" class="stack" style="gap:8px;">
+            ${state.examTargets.map((ex, i) => `
+              <div style="display:grid; grid-template-columns:1.5fr 1fr 74px; gap:6px; align-items:end;">
+                <div><label class="label xs">Concurso ${i+1}</label><input class="input" name="ex_name_${i}" value="${escapeHtml(ex.name)}" required /></div>
+                <div><label class="label xs">Data</label><input class="input" type="date" name="ex_date_${i}" value="${escapeHtml(ex.date)}" required /></div>
+                <div><label class="label xs">Peso %</label><input class="input" type="number" min="0" max="100" name="ex_weight_${i}" value="${Number(ex.weight)||0}" required /></div>
+              </div>
+            `).join('')}
+          </div>
+          <div>
+            <label class="label">Meta Diária (minutos)</label>
+            <input class="input" type="number" name="goalMin" min="15" max="960" required value="${state.dailyGoalMin}" />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Salvar Metas & Pesos</button>
+        </form>
+      `);
+    };
+
+    window.saveMultiExamTargets = function(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      state.examTargets = state.examTargets.map((ex, i) => ({
+        ...ex,
+        name: (fd.get(`ex_name_${i}`) || ex.name).trim(),
+        date: fd.get(`ex_date_${i}`) || ex.date,
+        weight: Math.max(0, Number(fd.get(`ex_weight_${i}`)) || 0),
+      }));
+      if (state.examTargets[0]) {
+        state.examTarget = { name: state.examTargets[0].name, date: state.examTargets[0].date };
+      }
+      state.dailyGoalMin = Number(fd.get('goalMin')) || 240;
+      saveState();
+      closeModal();
+      showToast('Concursos-alvo e pesos atualizados!');
+      renderActiveTab();
+    };
+
+    // --- Wrap renderHoje to inject mini-cards for secondary exam targets ---
+    const _origRenderHoje = renderHoje;
+    renderHoje = function() {
+      ensureBloco2State();
+      _origRenderHoje();
+      const hero = document.querySelector('#tab-hoje .hero-card');
+      if (hero && state.examTargets.length > 1) {
+        const others = state.examTargets.slice(1);
+        const barHtml = `
+          <div class="mini-exam-grid">
+            ${others.map(ex => {
+              const d = Math.max(0, Math.ceil((new Date(`${ex.date}T08:00:00`).getTime() - Date.now()) / 86400000));
+              return `
+                <div class="mini-exam-card">
+                  <div class="row-between">
+                    <span class="xs" style="font-weight:800;">${escapeHtml(ex.name)}</span>
+                    <span class="xs" style="opacity:.9;">${ex.weight}%</span>
+                  </div>
+                  <div class="xs" style="opacity:.85; margin-top:2px;">Faltam ${d} dia(s)</div>
+                  <div class="mini-exam-bar"><span style="width:${Math.min(100, Math.max(5, ex.weight))}%"></span></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm" style="background:rgba(255,255,255,.16); color:#fff; border-color:rgba(255,255,255,.3);" onclick="openTroncoComumModal()">🔗 Ver Tronco Comum</button>
+          </div>
+        `;
+        hero.insertAdjacentHTML('beforeend', barHtml);
+      }
+    };
+
+    // --- Override renderCiclo: Multi-Editais toggle + Grade Semanal por Turnos ---
+    const _origRenderCiclo = renderCiclo;
+    renderCiclo = function() {
+      ensureBloco2State();
+      const view = state.cicloView || 'rotativo';
+      const tab = document.getElementById('tab-ciclo');
+      const switcherHtml = `
+        <div class="row-between" style="flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div class="subtab-bar">
+            <button class="subtab-btn ${view === 'rotativo' ? 'active' : ''}" onclick="state.cicloView='rotativo'; saveState(); renderCiclo();">🔄 Ciclo Rotativo</button>
+            <button class="subtab-btn ${view === 'grade' ? 'active' : ''}" onclick="state.cicloView='grade'; saveState(); renderCiclo();">📅 Grade Semanal por Turnos</button>
+          </div>
+          <div class="row-wrap" style="gap:6px;">
+            <button class="btn btn-soft btn-sm" onclick="state.cycle.mode = state.cycle.mode==='multi'?'active':'multi'; saveState(); renderCiclo();">
+              ${state.cycle.mode === 'multi' ? '📚 Multi-Editais (70/15/15)' : '🎯 Somente Edital Ativo'}
+            </button>
+            <button class="btn btn-soft btn-sm" onclick="openTroncoComumModal()">🔗 Tronco Comum</button>
+            <button class="btn btn-soft btn-sm" onclick="printSectionA4('grade')">🖨️ Imprimir A4</button>
+          </div>
+        </div>
+      `;
+      if (view === 'rotativo') {
+        _origRenderCiclo();
+        tab.insertAdjacentHTML('afterbegin', switcherHtml);
+        return;
+      }
+      // Grade Semanal por Turnos
+      const ws = state.weeklySchedule;
+      const days = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+      const rec = ws.records || {};
+      const weekKey = `w${ws.weekOffset || 0}`;
+      const pendingRepor = [];
+      days.forEach((d, di) => {
+        (ws.shifts || DEFAULT_SCHEDULE_SLOTS).forEach((sh, si) => {
+          const st = rec[`${weekKey}_${di}_${si}`];
+          if (st?.status === 'repor') pendingRepor.push({ day: d, shift: sh.label, subject: st.subject || sh.defaultSub });
+        });
+      });
+
+      tab.innerHTML = switcherHtml + `
+        <div class="stack">
+          <div class="card row-between" style="flex-wrap:wrap; gap:8px;">
+            <div>
+              <h2 class="sec-title">📅 Grade Semanal por Turnos</h2>
+              <div class="xs muted">Semana ${ws.weekOffset === 0 ? 'Atual' : (ws.weekOffset > 0 ? `+${ws.weekOffset}` : ws.weekOffset)} • Turnos padrão 04–08 / 10–12 / 14–17 (Dom: Simulado & Redação)</div>
+            </div>
+            <div class="row-wrap" style="gap:6px;">
+              <button class="btn btn-soft btn-sm" onclick="state.weeklySchedule.weekOffset--; saveState(); renderCiclo();">← Anterior</button>
+              <button class="btn btn-soft btn-sm" onclick="state.weeklySchedule.weekOffset=0; saveState(); renderCiclo();">Hoje</button>
+              <button class="btn btn-soft btn-sm" onclick="state.weeklySchedule.weekOffset++; saveState(); renderCiclo();">Próxima →</button>
+            </div>
+          </div>
+
+          <div class="schedule-grid">
+            ${days.map((d, di) => `
+              <div class="day-col">
+                <div class="row-between">
+                  <strong class="small">${d}</strong>
+                  ${di === 6 ? '<span class="xs" style="color:var(--fuchsia); font-weight:700;">Simulado/Red.</span>' : ''}
+                </div>
+                ${(ws.shifts || DEFAULT_SCHEDULE_SLOTS).map((sh, si) => {
+                  const key = `${weekKey}_${di}_${si}`;
+                  const cell = rec[key] || { status: '', subject: di === 6 ? (si === 0 ? 'Simulado' : si === 1 ? 'Redação' : 'Correção') : sh.defaultSub };
+                  const sClass = cell.status ? `status-${cell.status}` : '';
+                  return `
+                    <div class="shift-slot ${sClass}">
+                      <div class="xs muted" style="font-weight:700;">${escapeHtml(sh.label)}</div>
+                      <input class="input" style="padding:4px 6px; font-size:0.74rem;" value="${escapeHtml(cell.subject)}" onchange="setShiftField('${key}','subject',this.value)" />
+                      <div class="row-wrap" style="gap:4px;">
+                        <button class="btn btn-soft btn-sm" style="padding:2px 6px; font-size:0.68rem;" onclick="setShiftStatus('${key}','ok','${escJs(cell.subject)}')">✓</button>
+                        <button class="btn btn-soft btn-sm" style="padding:2px 6px; font-size:0.68rem;" onclick="setShiftStatus('${key}','partial','${escJs(cell.subject)}')">½</button>
+                        <button class="btn btn-soft btn-sm" style="padding:2px 6px; font-size:0.68rem;" onclick="setShiftStatus('${key}','repor','${escJs(cell.subject)}')">!</button>
+                        <button class="btn btn-soft btn-sm" style="padding:2px 6px; font-size:0.68rem;" title="Enviar para o Timer" onclick="sendToTimer('${escJs(cell.subject)}', 'Turno ${escJs(sh.label)}', 60)">⏱</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card stack">
+            <h3 class="sec-title">⚠️ Reposições Pendentes (${pendingRepor.length})</h3>
+            ${pendingRepor.length === 0 ? '<p class="small muted">Nenhuma reposição pendente nesta semana. Excelente ritmo!</p>' : `
+              <div class="row-wrap" style="gap:8px;">
+                ${pendingRepor.map(p => `<span class="chip active" style="background:rgba(244,63,94,.16); color:#f43f5e;">${escapeHtml(p.day)} • ${escapeHtml(p.shift)} — ${escapeHtml(p.subject)}</span>`).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.setShiftField = function(key, field, val) {
+      ensureBloco2State();
+      state.weeklySchedule.records[key] = { ...(state.weeklySchedule.records[key] || {}), [field]: val };
+      saveState();
+    };
+    window.setShiftStatus = function(key, status, subject) {
+      ensureBloco2State();
+      state.weeklySchedule.records[key] = { ...(state.weeklySchedule.records[key] || {}), status, subject };
+      if (status === 'ok') {
+        state.sessions.unshift({
+          id: uid('ses'),
+          date: todayISO(),
+          subject: subject || 'Estudo por Turno',
+          topic: 'Grade Semanal',
+          durationMin: 60,
+          questions: 0,
+          correct: 0,
+          mode: 'turno'
+        });
+        showToast('Turno concluído e registrado em sessões!');
+      }
+      saveState();
+      renderCiclo();
+    };
+
+    // --- Override renderRedacoes: Structured 4-paragraph mode + Repertórios ---
+    const _origRenderRedacoes = renderRedacoes;
+    renderRedacoes = function() {
+      ensureBloco2State();
+      const sub = state.redSubTab || 'corretor';
+      const tab = document.getElementById('tab-redacoes');
+      const bar = `
+        <div class="row-between" style="flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div class="subtab-bar">
+            <button class="subtab-btn ${sub === 'corretor' ? 'active' : ''}" onclick="state.redSubTab='corretor'; saveState(); renderRedacoes();">✍️ Corretor & Rascunho</button>
+            <button class="subtab-btn ${sub === 'repertorios' ? 'active' : ''}" onclick="state.redSubTab='repertorios'; saveState(); renderRedacoes();">📚 Banco de Repertórios</button>
+            <button class="subtab-btn ${sub === 'historico' ? 'active' : ''}" onclick="state.redSubTab='historico'; saveState(); renderRedacoes();">📈 Histórico & Evolução</button>
+          </div>
+          <button class="btn btn-soft btn-sm" onclick="printSectionA4('repertorios')">🖨️ Imprimir A4</button>
+        </div>
+      `;
+      if (sub === 'historico') {
+        _origRenderRedacoes();
+        tab.insertAdjacentHTML('afterbegin', bar);
+        return;
+      }
+      if (sub === 'repertorios') {
+        const q = (ui.repSearch || '').toLowerCase();
+        const visible = state.repertorios.filter(r => !state.hiddenRepertorios.includes(r.author))
+          .filter(r => !q || `${r.author} ${r.title} ${r.axis} ${r.type} ${r.text}`.toLowerCase().includes(q));
+        tab.innerHTML = bar + `
+          <div class="stack">
+            <div class="card row-between" style="flex-wrap:wrap; gap:8px;">
+              <input class="input" style="max-width:320px;" placeholder="Buscar por autor, eixo ou tipo..." value="${escapeHtml(ui.repSearch || '')}" oninput="ui.repSearch=this.value; renderRedacoes();" />
+              <div class="row-wrap" style="gap:6px;">
+                <span class="xs muted">${visible.length} repertório(s) visível(is)</span>
+                ${state.hiddenRepertorios.length ? `<button class="btn btn-soft btn-sm" onclick="state.hiddenRepertorios=[]; saveState(); renderRedacoes();">Restaurar ${state.hiddenRepertorios.length} oculto(s)</button>` : ''}
+              </div>
+            </div>
+            <div class="auto-grid" style="grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));">
+              ${visible.map(r => `
+                <div class="card stack" style="gap:6px;">
+                  <div class="row-between">
+                    <strong class="small">${escapeHtml(r.author)}</strong>
+                    <div class="row-wrap" style="gap:4px;">
+                      <button class="icon-btn" title="Favoritar" onclick="toggleRepFav('${r.id}')">${r.fav ? '⭐' : '☆'}</button>
+                      <button class="icon-btn" title="Ocultar autor" onclick="hideRepAuthor('${escJs(r.author)}')">🙈</button>
+                    </div>
+                  </div>
+                  <div class="xs muted"><strong>${escapeHtml(r.title)}</strong> • ${escapeHtml(r.axis)} • ${escapeHtml(r.type)}</div>
+                  <p class="small" style="margin:0;">${escapeHtml(r.text)}</p>
+                  <div class="row-wrap" style="gap:6px; margin-top:4px;">
+                    <button class="btn btn-soft btn-sm" onclick="navigator.clipboard?.writeText('${escJs(r.author + ': ' + r.text)}'); showToast('Repertório copiado!');">Copiar</button>
+                    <button class="btn btn-primary btn-sm" onclick="insertRepIntoParagraph('${escJs(r.author + ' (' + r.title + '): ' + r.text)}')">+ Inserir no Rascunho</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+      // Corretor & Rascunho Guiado (4 parágrafos)
+      const d = state.essayDraft;
+      const compiled = d.mode === 'guiado'
+        ? [d.p1, d.p2, d.p3, d.p4].filter(Boolean).join('\n\n')
+        : (d.livre || '');
+      _origRenderRedacoes();
+      tab.insertAdjacentHTML('afterbegin', bar + `
+        <div class="card stack" style="margin-bottom:12px;">
+          <div class="row-between" style="flex-wrap:wrap; gap:8px;">
+            <strong class="small">Modo de Escrita Guiada (4 Parágrafos)</strong>
+            <div class="row-wrap" style="gap:6px;">
+              <button class="chip ${d.mode === 'guiado' ? 'active' : ''}" onclick="state.essayDraft.mode='guiado'; saveState(); renderRedacoes();">4 Parágrafos</button>
+              <button class="chip ${d.mode === 'livre' ? 'active' : ''}" onclick="state.essayDraft.mode='livre'; saveState(); renderRedacoes();">Texto Livre</button>
+              <input class="input" type="number" min="1" max="40" placeholder="TL (linhas)" style="width:105px; padding:4px 8px;" value="${escapeHtml(d.tl || '')}" onchange="state.essayDraft.tl=this.value; saveState();" title="Linhas manuais (para foto manuscrita)" />
+            </div>
+          </div>
+          ${d.mode === 'guiado' ? `
+            <div class="stack" style="gap:8px;">
+              <textarea class="textarea" rows="2" placeholder="1. Introdução (Contextualização + Problema 1 + Problema 2)" oninput="state.essayDraft.p1=this.value; saveState();">${escapeHtml(d.p1)}</textarea>
+              <textarea class="textarea" rows="2" placeholder="2. Desenvolvimento 1 (Aprofundamento do Problema 1 + Repertório)" oninput="state.essayDraft.p2=this.value; saveState();">${escapeHtml(d.p2)}</textarea>
+              <textarea class="textarea" rows="2" placeholder="3. Desenvolvimento 2 (Aprofundamento do Problema 2 + Repertório)" oninput="state.essayDraft.p3=this.value; saveState();">${escapeHtml(d.p3)}</textarea>
+              <textarea class="textarea" rows="2" placeholder="4. Conclusão (Propostas de Solução + Fechamento)" oninput="state.essayDraft.p4=this.value; saveState();">${escapeHtml(d.p4)}</textarea>
+            </div>
+            <button class="btn btn-soft btn-sm" style="align-self:flex-start;" onclick="compileDraftToEditor()">⬇️ Enviar Rascunho Compilado para o Corretor</button>
+          ` : `<textarea class="textarea" rows="4" placeholder="Rascunho livre salvo automaticamente..." oninput="state.essayDraft.livre=this.value; saveState();">${escapeHtml(d.livre)}</textarea>`}
+        </div>
+      `);
+      const ta = document.getElementById('es-text');
+      if (ta && !ta.value && compiled) { ta.value = compiled; updateEssayStats(); }
+    };
+
+    window.compileDraftToEditor = function() {
+      const d = state.essayDraft;
+      const compiled = [d.p1, d.p2, d.p3, d.p4].filter(Boolean).join('\n\n');
+      const ta = document.getElementById('es-text');
+      if (ta) { ta.value = compiled; updateEssayStats(); showToast('Rascunho compilado no corretor!'); }
+    };
+    window.toggleRepFav = function(id) {
+      const r = state.repertorios.find(x => x.id === id);
+      if (r) r.fav = !r.fav;
+      saveState(); renderRedacoes();
+    };
+    window.hideRepAuthor = function(author) {
+      if (!state.hiddenRepertorios.includes(author)) state.hiddenRepertorios.push(author);
+      saveState(); renderRedacoes();
+    };
+    window.insertRepIntoParagraph = function(text) {
+      state.essayDraft.p2 = (state.essayDraft.p2 ? state.essayDraft.p2 + ' ' : '') + text;
+      state.redSubTab = 'corretor';
+      saveState(); renderRedacoes();
+      showToast('Repertório inserido no Desenvolvimento 1!');
+    };
+
+    // --- Override renderSimulados: Painel & Histórico | Gabarito Digital | Cartão-Resposta A4 ---
+    const _origRenderSimulados = renderSimulados;
+    renderSimulados = function() {
+      ensureBloco2State();
+      const sub = state.simSubTab || 'painel';
+      const tab = document.getElementById('tab-simulados');
+      const bar = `
+        <div class="row-between" style="flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div class="subtab-bar">
+            <button class="subtab-btn ${sub === 'painel' ? 'active' : ''}" onclick="state.simSubTab='painel'; saveState(); renderSimulados();">🏆 Painel & Histórico</button>
+            <button class="subtab-btn ${sub === 'gabarito' ? 'active' : ''}" onclick="state.simSubTab='gabarito'; saveState(); renderSimulados();">✅ Gabarito Digital</button>
+            <button class="subtab-btn ${sub === 'cartao' ? 'active' : ''}" onclick="state.simSubTab='cartao'; saveState(); renderSimulados();">🖨️ Cartão-Resposta A4</button>
+          </div>
+          <button class="btn btn-soft btn-sm" onclick="printSectionA4('cartao')">🖨️ Imprimir A4</button>
+        </div>
+      `;
+      if (sub === 'painel') {
+        _origRenderSimulados();
+        tab.insertAdjacentHTML('afterbegin', bar);
+        return;
+      }
+      if (sub === 'gabarito') {
+        const dk = state.digitalKey;
+        tab.innerHTML = bar + `
+          <div class="card stack">
+            <h2 class="sec-title">✅ Gabarito Digital (C/E Cebraspe ou A–E)</h2>
+            <div class="auto-grid">
+              <div><label class="label">Estilo</label>
+                <select class="select" onchange="state.digitalKey.style=this.value; saveState(); renderSimulados();">
+                  <option value="CE" ${dk.style==='CE'?'selected':''}>C/E (Cebraspe)</option>
+                  <option value="AE" ${dk.style==='AE'?'selected':''}>A–E (Múltipla Escolha)</option>
+                </select>
+              </div>
+              <div><label class="label">Nº Questões (5–120)</label><input class="input" type="number" min="5" max="120" value="${dk.count}" onchange="state.digitalKey.count=Math.min(120,Math.max(5,Number(this.value)||60)); saveState(); renderSimulados();" /></div>
+              <div><label class="label">Gabarito Oficial (cole: 1-C 2-E / CECE... / ABCDE...)</label><input class="input" value="${escapeHtml(dk.keyStr || '')}" oninput="state.digitalKey.keyStr=this.value; saveState();" placeholder="Ex: 1-C 2-E 3-X ou CECECC" /></div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:6px; max-height:42vh; overflow:auto; padding:6px; background:var(--surface-2); border-radius:10px;">
+              ${Array.from({length: dk.count}, (_, i) => {
+                const n = i + 1;
+                const val = dk.answers[n] || '';
+                const opts = dk.style === 'CE' ? ['C','E',''] : ['A','B','C','D','E',''];
+                return `
+                  <div style="display:flex; align-items:center; justify-content:space-between; padding:4px 6px; background:var(--surface); border-radius:8px; border:1px solid var(--border);">
+                    <strong class="xs">${n}</strong>
+                    <select class="select" style="width:auto; padding:2px 6px; font-size:0.72rem;" onchange="state.digitalKey.answers[${n}]=this.value; saveState();">
+                      ${opts.map(o => `<option value="${o}" ${val===o?'selected':''}>${o || 'Branco'}</option>`).join('')}
+                    </select>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="row-wrap" style="gap:8px;">
+              <button class="btn btn-primary" onclick="gradeDigitalKey()">Corrigir & Salvar no Histórico</button>
+              <div id="dk-result" class="small" style="font-weight:700;"></div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      // Cartão-Resposta A4
+      const dk = state.digitalKey;
+      tab.innerHTML = bar + `
+        <div class="card stack">
+          <div class="row-between" style="flex-wrap:wrap; gap:8px;">
+            <h2 class="sec-title">🖨️ Cartão-Resposta Imprimível A4</h2>
+            <button class="btn btn-primary btn-sm" onclick="printSectionA4('cartao')">Imprimir Folha A4</button>
+          </div>
+          <div class="auto-grid">
+            <div><label class="label">Estilo</label>
+              <select class="select" onchange="state.digitalKey.style=this.value; saveState(); renderSimulados();">
+                <option value="CE" ${dk.style==='CE'?'selected':''}>C/E (Cebraspe)</option>
+                <option value="AE" ${dk.style==='AE'?'selected':''}>A–E</option>
+              </select>
+            </div>
+            <div><label class="label">Questões (20–120)</label><input class="input" type="number" min="20" max="120" value="${Math.max(20, dk.count)}" onchange="state.digitalKey.count=Math.min(120,Math.max(20,Number(this.value)||60)); saveState(); renderSimulados();" /></div>
+          </div>
+          <div class="bubble-grid" style="background:#fff; color:#111; padding:14px; border-radius:10px; border:1px solid #ccc;">
+            ${Array.from({length: Math.max(20, dk.count)}, (_, i) => {
+              const opts = dk.style === 'CE' ? ['C','E'] : ['A','B','C','D','E'];
+              return `<div class="bubble-row"><strong style="width:24px;">${String(i+1).padStart(2,'0')}</strong>${opts.map(o => `<span class="bubble-dot">${o}</span>`).join('')}</div>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    };
+
+    window.gradeDigitalKey = function() {
+      const dk = state.digitalKey;
+      const raw = (dk.keyStr || '').toUpperCase().replace(/[^A-EX*]/g, '');
+      if (!raw) { showToast('Cole o gabarito oficial primeiro!', 'info'); return; }
+      let ok = 0, err = 0, blank = 0, anul = 0;
+      for (let i = 1; i <= dk.count; i++) {
+        const g = raw[i-1] || '';
+        const a = (dk.answers[i] || '').toUpperCase();
+        if (g === 'X' || g === '*') { anul++; ok++; continue; }
+        if (!a) { blank++; continue; }
+        if (a === g) ok++; else err++;
+      }
+      const net = dk.style === 'CE' ? (ok - err) : ok;
+      const pct = dk.count ? Math.max(0, (net / dk.count) * 100) : 0;
+      state.simulados.unshift({
+        id: uid('sim'),
+        title: `Gabarito Digital (${dk.style})`,
+        date: todayISO(),
+        total: dk.count,
+        correct: ok,
+        wrong: err,
+        blank,
+        net,
+        pct: Number(pct.toFixed(1))
+      });
+      saveState();
+      const el = document.getElementById('dk-result');
+      if (el) el.textContent = `✅ Certas: ${ok} • ❌ Erradas: ${err} • ⚪ Branco: ${blank} • Líquida: ${net} (${pct.toFixed(1)}%)`;
+      showToast('Gabarito corrigido e salvo no histórico!');
+    };
+
+    // --- New Tab: Idiomas — Glossário & Tradução Literal ---
+    window.renderIdiomas = function() {
+      ensureBloco2State();
+      const q = (ui.glSearch || '').toLowerCase();
+      const list = state.glossary.filter(g => !q || `${g.term} ${g.lang} ${g.cat} ${g.literal} ${g.real} ${g.note}`.toLowerCase().includes(q));
+      const pCls = state.glossaryPractice ? 'blur-practice' : '';
+      document.getElementById('tab-idiomas').innerHTML = `
+        <div class="stack">
+          <div class="card row-between" style="flex-wrap:wrap; gap:8px;">
+            <div>
+              <h2 class="sec-title"><i data-lucide="languages" width="18" height="18" style="color:#06B6D4"></i> Idiomas — Glossário & Tradução Literal</h2>
+              <div class="xs muted">${state.glossary.length} termos • Foco em tradução palavra por palavra (PMPE CFO / Espanhol)</div>
+            </div>
+            <div class="row-wrap" style="gap:6px;">
+              <button class="btn ${state.glossaryPractice ? 'btn-primary' : 'btn-soft'} btn-sm" onclick="state.glossaryPractice=!state.glossaryPractice; saveState(); renderIdiomas();">
+                ${state.glossaryPractice ? '👁️ Modo Prática ATIVO' : '🎯 Modo Prática'}
+              </button>
+              <button class="btn btn-soft btn-sm" onclick="openBatchGlossaryModal()">+ Importar em Lote</button>
+              <button class="btn btn-soft btn-sm" onclick="printSectionA4('glossario')">🖨️ Imprimir A4</button>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <input class="input" placeholder="Buscar termo, tradução ou categoria..." value="${escapeHtml(ui.glSearch || '')}" oninput="ui.glSearch=this.value; renderIdiomas();" />
+            <div style="overflow-x:auto;">
+              <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
+                <thead>
+                  <tr style="border-bottom:1px solid var(--border); text-align:left;">
+                    <th style="padding:8px;">Termo</th>
+                    <th style="padding:8px;">Categoria</th>
+                    <th style="padding:8px;">Tradução Literal</th>
+                    <th style="padding:8px;">Sentido Real</th>
+                    <th style="padding:8px;">Nota</th>
+                    <th style="padding:8px;">Ação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${list.map(g => `
+                    <tr style="border-bottom:1px solid var(--border);">
+                      <td style="padding:8px; font-weight:700;">${escapeHtml(g.term)}<div class="xs muted">${escapeHtml(g.lang)}</div></td>
+                      <td style="padding:8px;"><span class="tronco-badge">${escapeHtml(g.cat)}</span></td>
+                      <td style="padding:8px;" class="${pCls}" onclick="this.classList.toggle('revealed')">${escapeHtml(g.literal)}</td>
+                      <td style="padding:8px;" class="${pCls}" onclick="this.classList.toggle('revealed')"><strong>${escapeHtml(g.real)}</strong></td>
+                      <td style="padding:8px;" class="xs muted">${escapeHtml(g.note || '')}</td>
+                      <td style="padding:8px;"><button class="btn btn-soft btn-sm" onclick="glossaryToCard('${g.id}')">→ Card</button></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.glossaryToCard = function(id) {
+      const g = state.glossary.find(x => x.id === id);
+      if (!g) return;
+      state.flashcards.unshift({
+        id: uid('fc'),
+        subject: g.lang || 'Espanhol',
+        front: `${g.term} (${g.cat})`,
+        back: `Literal: ${g.literal} | Real: ${g.real}${g.note ? ' — ' + g.note : ''}`,
+        dueDate: todayISO(),
+        interval: 0,
+        ease: 2.5
+      });
+      saveState();
+      showToast('Termo enviado para Flashcards!');
+    };
+
+    window.openBatchGlossaryModal = function() {
+      openModal(`
+        <div class="row-between" style="margin-bottom:10px;">
+          <h3 class="sec-title">Importar Glossário em Lote</h3>
+          <button class="icon-btn" onclick="closeModal()"><i data-lucide="x" width="16" height="16"></i></button>
+        </div>
+        <div class="xs muted" style="margin-bottom:8px;">Uma linha por termo: <code>termo | literal | real | categoria | nota</code></div>
+        <textarea id="batch-gl-input" class="textarea" rows="7" placeholder="sin embargo | sem embargo | porém | Conectivo | Muito cobrado em provas"></textarea>
+        <button class="btn btn-primary" style="width:100%; margin-top:10px;" onclick="saveBatchGlossary()">Importar Termos</button>
+      `);
+    };
+
+    window.saveBatchGlossary = function() {
+      const lines = (document.getElementById('batch-gl-input')?.value || '').split('\n').map(l => l.trim()).filter(Boolean);
+      let added = 0;
+      lines.forEach(line => {
+        const parts = line.split('|').map(p => p.trim());
+        if (parts[0]) {
+          state.glossary.unshift({
+            id: uid('gl'),
+            term: parts[0],
+            lang: 'Espanhol',
+            literal: parts[1] || '',
+            real: parts[2] || '',
+            cat: parts[3] || 'Vocabulário',
+            note: parts[4] || ''
+          });
+          added++;
+        }
+      });
+      saveState();
+      closeModal();
+      showToast(`${added} termo(s) importado(s)!`);
+      renderIdiomas();
+    };
+
+    // --- Print A4 Landscape / Portrait Engine ---
+    window.printSectionA4 = function(type) {
+      ensureBloco2State();
+      const root = document.getElementById('print-root');
+      const styleEl = document.getElementById('dynamic-page-style');
+      if (styleEl) {
+        styleEl.textContent = `@page { size: A4 ${type === 'cartao' ? 'portrait' : 'landscape'}; margin: 10mm; }`;
+      }
+      let content = '';
+      if (type === 'glossario') {
+        content = `<table><thead><tr><th>Termo</th><th>Idioma</th><th>Categoria</th><th>Tradução Literal</th><th>Sentido Real</th><th>Nota</th></tr></thead><tbody>` +
+          state.glossary.map(g => `<tr><td><b>${escapeHtml(g.term)}</b></td><td>${escapeHtml(g.lang)}</td><td>${escapeHtml(g.cat)}</td><td>${escapeHtml(g.literal)}</td><td>${escapeHtml(g.real)}</td><td>${escapeHtml(g.note || '')}</td></tr>`).join('') +
+          `</tbody></table>`;
+      } else if (type === 'repertorios') {
+        content = `<table><thead><tr><th>Autor</th><th>Título</th><th>Eixo</th><th>Tipo</th><th>Síntese</th></tr></thead><tbody>` +
+          state.repertorios.map(r => `<tr><td><b>${escapeHtml(r.author)}</b></td><td>${escapeHtml(r.title)}</td><td>${escapeHtml(r.axis)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.text)}</td></tr>`).join('') +
+          `</tbody></table>`;
+      } else if (type === 'cartao') {
+        const dk = state.digitalKey;
+        const count = Math.max(20, dk.count || 60);
+        const opts = dk.style === 'CE' ? ['C','E'] : ['A','B','C','D','E'];
+        content = `<div class="print-box"><strong>Apuração:</strong> Certas: _____ &nbsp; Erradas: _____ &nbsp; Em Branco: _____ &nbsp; Nota Líquida: _____</div>` +
+          `<div class="bubble-grid">` + Array.from({length: count}, (_, i) => `<div class="bubble-row"><strong style="width:24px;">${String(i+1).padStart(2,'0')}</strong>${opts.map(o => `<span class="bubble-dot">${o}</span>`).join('')}</div>`).join('') + `</div>`;
+      } else {
+        content = `<div class="print-box">Grade Semanal — Turnos: ${(state.weeklySchedule.shifts || []).map(s => s.label).join(' | ')}</div>`;
+      }
+      root.innerHTML = `<div class="print-header"><div><h2 style="margin:0;">Mentorix — ${type.toUpperCase()}</h2><small>Impresso em ${todayISO()}</small></div><div>A4</div></div>${content}`;
+      window.print();
+    };
+
   </script>
 </body>
 </html>
