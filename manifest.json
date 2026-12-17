@@ -1,0 +1,26 @@
+{
+  "name": "Mentorix — Controle de Estudos",
+  "short_name": "Mentorix",
+  "description": "Aplicativo web de registro de tempo de estudo, estatísticas, Pomodoro e simulados.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFFFFF",
+  "theme_color": "#6D28D9",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
