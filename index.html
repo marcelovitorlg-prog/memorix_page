@@ -13,6 +13,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+  <!-- PIN Lock Modal -->
+  <div id="pin-lock-modal" class="hidden fixed inset-0 z-[50] flex items-center justify-center bg-black/70 p-4">
+    <div class="bg-white dark:bg-[#1A1629] border border-slate-200 dark:border-[#2D2645] rounded-3xl p-6 max-w-sm w-full space-y-4 text-center shadow-2xl">
+      <h3 class="font-extrabold text-lg">Desbloquear Mentorix</h3>
+      <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Digite seu PIN de 4 dígitos para continuar.</p>
+      <input id="pin-unlock-input" type="password" inputmode="numeric" maxlength="4" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-center font-mono text-xl tracking-[0.5em]" />
+      <p id="pin-unlock-error" class="hidden text-xs font-semibold text-rose-500"></p>
+      <div class="flex gap-2">
+        <button type="button" onclick="unlockWithPin()" class="flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Desbloquear</button>
+        <button type="button" onclick="logoutFirebase(false, false)" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-[#251F3A] text-xs font-bold">Sair</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -141,6 +155,12 @@
         <div>
           <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Senha</label>
           <input id="auth-password" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <button type="button" onclick="sendPasswordReset()" class="font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+            Esqueci minha senha
+          </button>
+          <span id="auth-reset-feedback" class="hidden font-semibold text-emerald-600 dark:text-emerald-400"></span>
         </div>
         <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition">Entrar</button>
       </form>
@@ -719,10 +739,106 @@
             <p id="cfg-data-feedback" class="hidden text-xs font-semibold text-emerald-600 dark:text-emerald-400"></p>
           </div>
 
+          <!-- Segurança: PIN, Senha & Verificação de E-mail -->
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base">PIN Rápido, Senha &amp; E-mail</h3>
+                <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Proteção local ao reabrir o app e gestão de credenciais.</p>
+              </div>
+              <span id="cfg-email-verified-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-[#251F3A]">-</span>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btn-send-verify-email" type="button" onclick="resendVerificationEmail()" class="px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-[#251F3A] text-brand-700 dark:text-brand-400 text-xs font-bold hover:opacity-85 transition">
+                Reenviar verificação de e-mail
+              </button>
+              <button type="button" onclick="toggleChangePasswordBox()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] text-xs font-bold hover:opacity-85 transition">
+                Alterar senha
+              </button>
+            </div>
+
+            <form id="cfg-change-pass-box" onsubmit="changeAccountPassword(event)" class="hidden flex flex-wrap gap-2 max-w-md">
+              <input id="cfg-new-password" type="password" minlength="6" required placeholder="Nova senha (mín. 6 caracteres)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-xs" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar</button>
+            </form>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-[#2D2645] space-y-2">
+              <p class="text-xs font-bold">Métodos vinculados (clique para desvincular se houver mais de 1)</p>
+              <div id="cfg-linked-providers-actions" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-[#2D2645] flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-bold">Bloqueio rápido por PIN (4 dígitos)</p>
+                <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Solicita PIN ao voltar para o aplicativo.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input id="cfg-pin-input" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="0000" class="w-20 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-center font-mono text-xs" />
+                <button type="button" onclick="saveQuickPin()" class="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar PIN</button>
+                <button type="button" onclick="clearQuickPin()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#251F3A] text-xs font-bold">Remover</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preferências de Estudo & Backup -->
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 space-y-4">
+            <h3 class="font-bold text-base">Preferências de Estudo &amp; Backup</h3>
+            <div class="grid sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <label class="block font-bold mb-1">Pomodoro padrão (min)</label>
+                <input id="cfg-pref-pomo" type="number" min="5" max="120" onchange="saveStudyPrefsV10()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Simulado padrão (min)</label>
+                <input id="cfg-pref-sim" type="number" min="15" max="480" onchange="saveStudyPrefsV10()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-mono" />
+              </div>
+              <div>
+                <label class="block font-bold mb-1">Início da semana</label>
+                <select id="cfg-pref-weekstart" onchange="saveStudyPrefsV10()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-bold">
+                  <option value="1">Segunda-feira</option>
+                  <option value="0">Domingo</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-[#2D2645]">
+              <div>
+                <p class="text-sm font-bold">Lembrete de backup JSON</p>
+                <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Último sync: <span id="cfg-last-sync-text" class="font-mono font-bold">-</span> · <span id="cfg-pending-sync-text" class="font-bold">Sem pendências</span></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="cfg-backup-interval" onchange="saveStudyPrefsV10()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-xs font-bold">
+                  <option value="7">A cada 7 dias</option>
+                  <option value="15">A cada 15 dias</option>
+                  <option value="30">A cada 30 dias</option>
+                  <option value="0">Nunca</option>
+                </select>
+                <button type="button" onclick="requestTimerNotificationPerm()" class="px-3 py-2 rounded-xl bg-brand-50 dark:bg-[#251F3A] text-brand-700 dark:text-brand-400 text-xs font-bold">
+                  Ativar notificações
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Zona de Perigo -->
+          <div class="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/60 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-base text-rose-700 dark:text-rose-400">Zona de Perigo</h3>
+            <p class="text-xs text-rose-700/80 dark:text-rose-300/80">Exige confirmação dupla. A exclusão da conta remove seus dados no Firestore e encerra o acesso.</p>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="wipeStudyDataDanger()" class="px-4 py-2 rounded-xl bg-white dark:bg-[#1A1629] border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 text-xs font-bold">
+                Zerar histórico de estudos
+              </button>
+              <button type="button" onclick="deleteAccountDanger()" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">
+                Excluir conta permanentemente
+              </button>
+            </div>
+          </div>
+
           <!-- Sobre -->
           <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p class="font-bold text-sm">Mentorix <span class="font-mono text-xs text-brand-600 dark:text-brand-400 ml-1">v9</span></p>
+              <p class="font-bold text-sm">Mentorix <span class="font-mono text-xs text-brand-600 dark:text-brand-400 ml-1">v10</span></p>
               <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Acesso obrigatório autenticado com sincronização na nuvem (Firebase).</p>
             </div>
             <button id="btn-install-pwa-cfg" type="button" onclick="installPWA()" class="hidden px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Instalar na tela inicial</button>
@@ -2374,14 +2490,24 @@
           syncBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/70 dark:border-amber-800/50';
         }
       }
+      renderSettingsV10();
     }
 
     function syncStateToCloud() {
       if (!fbDb || !currentUser || isApplyingCloudUpdate) return;
+      localStorage.setItem(PENDING_SYNC_KEY, '1');
+      updateSyncStatusUI();
       fbDb.collection('users').doc(currentUser.uid).set({
         mentorixData: state,
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, { merge: true }).catch(err => console.warn('Cloud sync error:', err));
+      }, { merge: true }).then(() => {
+        localStorage.removeItem(PENDING_SYNC_KEY);
+        lastCloudSyncAt = Date.now();
+        updateSyncStatusUI();
+      }).catch(err => {
+        console.warn('Cloud sync error:', err);
+        updateSyncStatusUI();
+      });
     }
 
     function refreshAllViews() {
@@ -2442,7 +2568,10 @@
     });
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && currentUser) {
-        if (!checkInactivityLogout()) recordActivity(true);
+        if (!checkInactivityLogout()) {
+          recordActivity(true);
+          maybeLockWithPin();
+        }
       }
     });
     window.addEventListener('focus', () => {
@@ -2457,6 +2586,211 @@
     setInterval(() => {
       if (currentUser) checkInactivityLogout();
     }, 60000);
+
+
+    // === v10 FEATURES ===
+    const PIN_HASH_KEY = 'mentorix_pin_hash';
+    const PENDING_SYNC_KEY = 'mentorix_pending_sync';
+    let lastCloudSyncAt = null;
+    let pinLockedThisSession = false;
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function sendPasswordReset() {
+      if (!fbAuth) return;
+      const email = (document.getElementById('auth-email')?.value || '').trim();
+      const fb = document.getElementById('auth-reset-feedback');
+      if (!email) { if (fb) { fb.textContent = 'Informe o e-mail acima.'; fb.classList.remove('hidden'); } return; }
+      try {
+        await fbAuth.sendPasswordResetEmail(email);
+        if (fb) { fb.textContent = 'Link enviado ao e-mail.'; fb.classList.remove('hidden'); }
+      } catch (err) {
+        if (fb) { fb.textContent = 'Erro ao enviar link.'; fb.classList.remove('hidden'); }
+      }
+    }
+
+    async function resendVerificationEmail() {
+      if (!currentUser || !currentUser.email) return;
+      try {
+        await currentUser.sendEmailVerification();
+        setLinkFeedback('E-mail de verificação reenviado.');
+      } catch (err) {
+        setLinkFeedback('Não foi possível reenviar agora.', true);
+      }
+    }
+
+    function toggleChangePasswordBox() {
+      document.getElementById('cfg-change-pass-box')?.classList.toggle('hidden');
+    }
+
+    async function changeAccountPassword(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const pwd = document.getElementById('cfg-new-password').value;
+      try {
+        await currentUser.updatePassword(pwd);
+        document.getElementById('cfg-new-password').value = '';
+        toggleChangePasswordBox();
+        setLinkFeedback('Senha atualizada com sucesso.');
+      } catch (err) {
+        setLinkFeedback(err.code === 'auth/requires-recent-login' ? 'Saia e entre novamente para trocar a senha.' : err.message, true);
+      }
+    }
+
+    async function unlinkProvider(providerId) {
+      if (!currentUser) return;
+      const providers = (currentUser.providerData || []).map(p => p.providerId);
+      if (providers.length <= 1) {
+        setLinkFeedback('Você precisa manter pelo menos 1 método de acesso ativo.', true);
+        return;
+      }
+      if (!confirm(`Desvincular ${getProviderLabel(providerId)} desta conta?`)) return;
+      try {
+        await currentUser.unlink(providerId);
+        setLinkFeedback('Método desvinculado.');
+        renderSettings();
+      } catch (err) {
+        setLinkFeedback(friendlyLinkError(err), true);
+      }
+    }
+
+    async function saveQuickPin() {
+      const pin = (document.getElementById('cfg-pin-input')?.value || '').trim();
+      if (!/^\d{4}$/.test(pin)) { setLinkFeedback('Digite exatamente 4 dígitos numéricos.', true); return; }
+      localStorage.setItem(PIN_HASH_KEY, await sha256Hex(`${currentUser?.uid || ''}:${pin}`));
+      document.getElementById('cfg-pin-input').value = '';
+      setLinkFeedback('PIN rápido salvo.');
+    }
+
+    function clearQuickPin() {
+      localStorage.removeItem(PIN_HASH_KEY);
+      pinLockedThisSession = false;
+      setLinkFeedback('PIN rápido removido.');
+    }
+
+    function maybeLockWithPin() {
+      if (!currentUser || pinLockedThisSession) return;
+      if (!localStorage.getItem(PIN_HASH_KEY)) return;
+      pinLockedThisSession = true;
+      document.getElementById('pin-lock-modal')?.classList.remove('hidden');
+    }
+
+    async function unlockWithPin() {
+      const pin = (document.getElementById('pin-unlock-input')?.value || '').trim();
+      const errEl = document.getElementById('pin-unlock-error');
+      const expected = localStorage.getItem(PIN_HASH_KEY);
+      const actual = await sha256Hex(`${currentUser?.uid || ''}:${pin}`);
+      if (expected && actual === expected) {
+        document.getElementById('pin-unlock-input').value = '';
+        errEl?.classList.add('hidden');
+        document.getElementById('pin-lock-modal')?.classList.add('hidden');
+        pinLockedThisSession = false;
+      } else if (errEl) {
+        errEl.textContent = 'PIN incorreto.';
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function ensurePrefsV10() {
+      state.prefs = Object.assign({
+        inactivityMs: 7 * 86400000,
+        soundEnabled: true,
+        pomoMinutes: 25,
+        simMinutes: 300,
+        weekStart: 1,
+        backupReminderDays: 15
+      }, state.prefs || {});
+    }
+
+    function saveStudyPrefsV10() {
+      ensurePrefsV10();
+      state.prefs.pomoMinutes = Math.max(5, parseInt(document.getElementById('cfg-pref-pomo').value, 10) || 25);
+      state.prefs.simMinutes = Math.max(15, parseInt(document.getElementById('cfg-pref-sim').value, 10) || 300);
+      state.prefs.weekStart = parseInt(document.getElementById('cfg-pref-weekstart').value, 10);
+      state.prefs.backupReminderDays = parseInt(document.getElementById('cfg-backup-interval').value, 10);
+      saveState();
+      setDataFeedback('Preferências salvas.');
+    }
+
+    async function requestTimerNotificationPerm() {
+      if (!('Notification' in window)) return;
+      const perm = await Notification.requestPermission();
+      setDataFeedback(perm === 'granted' ? 'Notificações ativadas.' : 'Permissão não concedida.');
+    }
+
+    function notifyTimerDone(title, body) {
+      playAlertSound();
+      if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+        new Notification(title, { body });
+      }
+    }
+
+    function updateSyncStatusUI() {
+      const lastEl = document.getElementById('cfg-last-sync-text');
+      const pendEl = document.getElementById('cfg-pending-sync-text');
+      if (lastEl) lastEl.textContent = lastCloudSyncAt ? new Date(lastCloudSyncAt).toLocaleTimeString('pt-BR') : 'Aguardando';
+      if (pendEl) {
+        const hasPending = localStorage.getItem(PENDING_SYNC_KEY) === '1';
+        pendEl.textContent = hasPending ? 'Alterações pendentes de envio' : 'Tudo sincronizado';
+      }
+    }
+
+    async function wipeStudyDataDanger() {
+      if (!confirm('Apagar todas as sessões, matérias, simulados, edital e notas?')) return;
+      if (!confirm('Confirmação final: esta ação não pode ser desfeita.')) return;
+      state = Object.assign(emptyState(), { prefs: state.prefs });
+      saveState();
+      refreshAllViews();
+      setDataFeedback('Histórico zerado.');
+    }
+
+    async function deleteAccountDanger() {
+      if (!currentUser || !fbDb) return;
+      if (!confirm('Excluir permanentemente sua conta e todos os dados na nuvem?')) return;
+      if (!confirm('Última confirmação: sua conta será removida.')) return;
+      try {
+        await fbDb.collection('users').doc(currentUser.uid).delete();
+        await currentUser.delete();
+        clearActiveTimersAndLocalCache();
+        showAuthScreen(false);
+      } catch (err) {
+        alert(err.code === 'auth/requires-recent-login' ? 'Faça login novamente antes de excluir a conta.' : err.message);
+      }
+    }
+
+    function renderSettingsV10() {
+      ensurePrefsV10();
+      if (currentUser) {
+        const badge = document.getElementById('cfg-email-verified-badge');
+        const btnVer = document.getElementById('btn-send-verify-email');
+        if (currentUser.email) {
+          if (badge) badge.textContent = currentUser.emailVerified ? 'E-mail verificado' : 'E-mail não verificado';
+          btnVer?.classList.toggle('hidden', currentUser.emailVerified);
+        } else if (badge) {
+          badge.textContent = 'Conta sem e-mail';
+          btnVer?.classList.add('hidden');
+        }
+        const providers = (currentUser.providerData || []).map(p => p.providerId);
+        const box = document.getElementById('cfg-linked-providers-actions');
+        if (box) {
+          box.innerHTML = providers.map(pid =>
+            `<button type="button" onclick="unlinkProvider('${pid}')" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#2D2645] text-xs font-bold">Desvincular ${getProviderLabel(pid)}</button>`
+          ).join('');
+        }
+      }
+      const pEl = document.getElementById('cfg-pref-pomo');
+      const sEl = document.getElementById('cfg-pref-sim');
+      const wEl = document.getElementById('cfg-pref-weekstart');
+      const bEl = document.getElementById('cfg-backup-interval');
+      if (pEl) pEl.value = state.prefs.pomoMinutes;
+      if (sEl) sEl.value = state.prefs.simMinutes;
+      if (wEl) wEl.value = String(state.prefs.weekStart);
+      if (bEl) bEl.value = String(state.prefs.backupReminderDays);
+      updateSyncStatusUI();
+    }
 
     // Init
     window.addEventListener('DOMContentLoaded', () => {
