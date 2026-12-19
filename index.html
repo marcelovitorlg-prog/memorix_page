@@ -6,6 +6,9 @@
   <title>Mentorix — Controle de Estudos</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -169,6 +172,42 @@
     </div>
   </div>
 
+
+  <!-- Auth Screen (Firebase Login / Cadastro) -->
+  <div id="auth-screen" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-[#F8F7FC] dark:bg-[#0F0D1A] p-4">
+    <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-3xl p-6 md:p-8 max-w-md w-full shadow-xl space-y-5">
+      <div class="text-center">
+        <img src="logo-fox.png" alt="Mentorix" class="w-20 h-20 object-contain mx-auto mb-3" />
+        <h2 class="text-2xl font-extrabold text-brand-700 dark:text-brand-500">Mentorix</h2>
+        <p class="text-xs text-slate-500 dark:text-[#A59FC2] mt-1">Entre com seu e-mail para sincronizar seus estudos na nuvem</p>
+      </div>
+
+      <div class="flex rounded-xl bg-slate-100 dark:bg-[#251F3A] p-1 text-xs font-bold">
+        <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="flex-1 py-2 rounded-lg bg-white dark:bg-[#1A1629] text-brand-700 dark:text-brand-500 shadow-sm transition">Entrar</button>
+        <button type="button" id="auth-tab-signup" onclick="setAuthMode('signup')" class="flex-1 py-2 rounded-lg text-slate-500 dark:text-[#A59FC2] transition">Criar Conta</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">E-mail</label>
+          <input id="auth-email" type="email" required placeholder="seu@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Senha</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+        <p id="auth-error" class="hidden text-xs font-semibold text-rose-500 text-center"></p>
+        <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition">Entrar</button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-100 dark:border-[#2D2645] text-center">
+        <button type="button" onclick="continueOfflineMode()" class="text-xs font-semibold text-slate-500 dark:text-[#A59FC2] hover:text-brand-600 transition">
+          Continuar no modo local (sem sincronização)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Layout -->
   <div class="flex min-h-screen">
     <!-- Sidebar Desktop -->
@@ -205,6 +244,14 @@
       </div>
 
       <div class="pt-4 border-t border-slate-200/80 dark:border-[#2D2645] space-y-2.5">
+        <div id="user-info-desktop" class="hidden px-2 py-2 rounded-xl bg-slate-50 dark:bg-[#251F3A] border border-slate-200/60 dark:border-[#2D2645]">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Conta conectada</p>
+          <p id="user-email-desktop" class="text-xs font-bold truncate text-brand-700 dark:text-brand-400"></p>
+          <button onclick="logoutFirebase()" class="mt-1.5 w-full py-1.5 rounded-lg text-[11px] font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">Sair da conta</button>
+        </div>
+        <button id="btn-login-open-desktop" onclick="showAuthScreen()" class="hidden w-full py-2 rounded-xl text-xs font-bold bg-brand-50 dark:bg-[#251F3A] text-brand-700 dark:text-brand-400 hover:opacity-80 transition">
+          Entrar / Sincronizar
+        </button>
         <button id="btn-install-pwa" onclick="installPWA()" class="hidden w-full py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
           📲 Instalar App
         </button>
@@ -226,6 +273,8 @@
           <span class="font-extrabold text-lg text-brand-700 dark:text-brand-500">Mentorix</span>
         </div>
         <div class="flex items-center gap-2">
+          <button id="btn-logout-mobile" onclick="logoutFirebase()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-500 bg-rose-50 dark:bg-rose-950/30">Sair</button>
+          <button id="btn-login-mobile" onclick="showAuthScreen()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-[#251F3A]">Entrar</button>
           <button id="btn-install-pwa-mobile" onclick="installPWA()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white">Instalar</button>
           <button onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-[#251F3A]">
             <span class="theme-label">Escuro</span>
@@ -706,8 +755,8 @@
     }
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      // Backup automático em cópia redundante no localStorage
       try { localStorage.setItem('mentorix_auto_backup', JSON.stringify(state)); } catch (e) {}
+      syncStateToCloud();
     }
 
     function updateThemeLabels() {
@@ -1683,6 +1732,184 @@
       `).join('');
     }
 
+
+    // === FIREBASE CONFIG & SYNC ===
+    const firebaseConfig = {
+      apiKey: "AIzaSyA4x00-zGZfYyV2CS4VfwVSQ0G7yajI7oM",
+      authDomain: "memorix-b3fb5.firebaseapp.com",
+      projectId: "memorix-b3fb5",
+      storageBucket: "memorix-b3fb5.firebasestorage.app",
+      messagingSenderId: "414900363698",
+      appId: "1:414900363698:web:61e228a2090f8665c904ab"
+    };
+
+    let fbAuth = null;
+    let fbDb = null;
+    let currentUser = null;
+    let authMode = 'login';
+    let cloudUnsubscribe = null;
+    let isApplyingCloudUpdate = false;
+
+    try {
+      if (window.firebase && !firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      fbAuth = firebase.auth();
+      fbDb = firebase.firestore();
+    } catch (e) {
+      console.warn('Firebase init warning:', e);
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const loginTab = document.getElementById('auth-tab-login');
+      const signupTab = document.getElementById('auth-tab-signup');
+      const submitBtn = document.getElementById('auth-submit-btn');
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+      if (mode === 'login') {
+        loginTab.className = 'flex-1 py-2 rounded-lg bg-white dark:bg-[#1A1629] text-brand-700 dark:text-brand-500 shadow-sm transition';
+        signupTab.className = 'flex-1 py-2 rounded-lg text-slate-500 dark:text-[#A59FC2] transition';
+        submitBtn.textContent = 'Entrar';
+      } else {
+        signupTab.className = 'flex-1 py-2 rounded-lg bg-white dark:bg-[#1A1629] text-brand-700 dark:text-brand-500 shadow-sm transition';
+        loginTab.className = 'flex-1 py-2 rounded-lg text-slate-500 dark:text-[#A59FC2] transition';
+        submitBtn.textContent = 'Criar Conta';
+      }
+    }
+
+    function showAuthScreen() {
+      document.getElementById('auth-screen').classList.remove('hidden');
+    }
+    function hideAuthScreen() {
+      document.getElementById('auth-screen').classList.add('hidden');
+    }
+    function continueOfflineMode() {
+      localStorage.setItem('mentorix_offline_choice', '1');
+      hideAuthScreen();
+      updateUserUI(null);
+    }
+
+    function updateUserUI(user) {
+      const infoDesk = document.getElementById('user-info-desktop');
+      const emailDesk = document.getElementById('user-email-desktop');
+      const loginDesk = document.getElementById('btn-login-open-desktop');
+      const logoutMob = document.getElementById('btn-logout-mobile');
+      const loginMob = document.getElementById('btn-login-mobile');
+
+      if (user) {
+        if (infoDesk) infoDesk.classList.remove('hidden');
+        if (emailDesk) emailDesk.textContent = user.email;
+        if (loginDesk) loginDesk.classList.add('hidden');
+        if (logoutMob) logoutMob.classList.remove('hidden');
+        if (loginMob) loginMob.classList.add('hidden');
+      } else {
+        if (infoDesk) infoDesk.classList.add('hidden');
+        if (loginDesk) loginDesk.classList.remove('hidden');
+        if (logoutMob) logoutMob.classList.add('hidden');
+        if (loginMob) loginMob.classList.remove('hidden');
+      }
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      if (!fbAuth) return;
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const errEl = document.getElementById('auth-error');
+      const btn = document.getElementById('auth-submit-btn');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = authMode === 'login' ? 'Entrando...' : 'Criando conta...';
+
+      try {
+        if (authMode === 'login') {
+          await fbAuth.signInWithEmailAndPassword(email, password);
+        } else {
+          await fbAuth.createUserWithEmailAndPassword(email, password);
+        }
+        localStorage.removeItem('mentorix_offline_choice');
+        document.getElementById('auth-password').value = '';
+      } catch (err) {
+        let msg = 'Erro ao autenticar. Verifique seus dados.';
+        if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found') {
+          msg = 'E-mail ou senha incorretos.';
+        } else if (err.code === 'auth/email-already-in-use') {
+          msg = 'Este e-mail já está cadastrado. Use a aba Entrar.';
+        } else if (err.code === 'auth/weak-password') {
+          msg = 'A senha deve ter pelo menos 6 caracteres.';
+        } else if (err.code === 'auth/invalid-email') {
+          msg = 'Formato de e-mail inválido.';
+        }
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === 'login' ? 'Entrar' : 'Criar Conta';
+      }
+    }
+
+    async function logoutFirebase() {
+      if (!fbAuth) return;
+      if (cloudUnsubscribe) {
+        cloudUnsubscribe();
+        cloudUnsubscribe = null;
+      }
+      await fbAuth.signOut();
+      localStorage.removeItem('mentorix_offline_choice');
+      showAuthScreen();
+    }
+
+    function syncStateToCloud() {
+      if (!fbDb || !currentUser || isApplyingCloudUpdate) return;
+      fbDb.collection('users').doc(currentUser.uid).set({
+        mentorixData: state,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(err => console.warn('Cloud sync error:', err));
+    }
+
+    function refreshAllViews() {
+      renderDatalists();
+      renderCountdown();
+      renderStreak();
+      renderGoals();
+      checkBackupAlert();
+      if (!document.getElementById('tab-estatisticas').classList.contains('hidden')) renderStats();
+      if (!document.getElementById('tab-materias').classList.contains('hidden')) renderManage();
+      if (!document.getElementById('tab-simulados').classList.contains('hidden')) renderSimulados();
+      if (!document.getElementById('tab-edital').classList.contains('hidden')) renderEdital();
+      if (!document.getElementById('tab-notas').classList.contains('hidden')) renderNotes();
+    }
+
+    function subscribeToUserData(user) {
+      if (cloudUnsubscribe) cloudUnsubscribe();
+      const docRef = fbDb.collection('users').doc(user.uid);
+      cloudUnsubscribe = docRef.onSnapshot(doc => {
+        if (doc.exists && doc.data().mentorixData) {
+          isApplyingCloudUpdate = true;
+          const remote = doc.data().mentorixData;
+          state = {
+            subjects: remote.subjects || [],
+            sessions: remote.sessions || [],
+            exams: remote.exams || [],
+            simulados: remote.simulados || [],
+            edital: remote.edital || [],
+            notes: remote.notes || [],
+            goals: remote.goals || { dailyHours: 8, weeklyHours: 48 },
+            lastBackup: remote.lastBackup || Date.now()
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          isApplyingCloudUpdate = false;
+          refreshAllViews();
+        } else {
+          // Primeira vez deste usuário: sobe o estado inicial vazio ou local atual
+          syncStateToCloud();
+        }
+      }, err => {
+        console.warn('Firestore snapshot error:', err);
+      });
+    }
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       updateThemeLabels();
@@ -1692,6 +1919,20 @@
       renderStreak();
       renderGoals();
       checkBackupAlert(); renderGoals();
+      if (fbAuth) {
+        fbAuth.onAuthStateChanged(user => {
+          currentUser = user;
+          updateUserUI(user);
+          if (user) {
+            hideAuthScreen();
+            subscribeToUserData(user);
+          } else if (localStorage.getItem('mentorix_offline_choice') === '1') {
+            hideAuthScreen();
+          } else {
+            showAuthScreen();
+          }
+        });
+      }
       setTimeout(() => {
         const sp = document.getElementById('splash-screen');
         sp.style.opacity = '0';
