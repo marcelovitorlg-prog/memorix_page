@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mentorix-cache-v6';
+const CACHE_NAME = 'mentorix-cache-v7';
 const ASSETS = [
   './',
   './index.html',
