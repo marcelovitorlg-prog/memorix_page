@@ -13,77 +13,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Manual Session Modal -->
-  <div id="manual-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
-    <div class="bg-white dark:bg-[#1A1629] border border-slate-200 dark:border-[#2D2645] rounded-3xl p-6 max-w-md w-full space-y-4 shadow-xl">
-      <h3 class="font-extrabold text-lg">Registrar Sessão Manual</h3>
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Matéria</label>
-          <input id="man-subject" list="subjects-datalist" placeholder="Ex: Direito Constitucional" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Subassunto</label>
-          <input id="man-topic" placeholder="Ex: Direitos Fundamentais" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Duração (minutos)</label>
-            <input id="man-minutes" type="number" min="1" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-mono font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Data</label>
-            <input id="man-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Comentários (opcional)</label>
-          <textarea id="man-comment" rows="2" placeholder="Ex: Estudei pelo PDF sem cronômetro..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]"></textarea>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="document.getElementById('manual-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-[#251F3A]">Cancelar</button>
-        <button onclick="saveManualSession()" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Sessão</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Edit Session Modal -->
-  <div id="edit-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
-    <div class="bg-white dark:bg-[#1A1629] border border-slate-200 dark:border-[#2D2645] rounded-3xl p-6 max-w-md w-full space-y-4 shadow-xl">
-      <h3 class="font-extrabold text-lg">Editar Sessão</h3>
-      <input type="hidden" id="edit-id" />
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Matéria</label>
-          <input id="edit-subject" list="subjects-datalist" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Subassunto</label>
-          <input id="edit-topic" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Duração (minutos)</label>
-            <input id="edit-minutes" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-mono font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Data</label>
-            <input id="edit-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Comentários</label>
-          <textarea id="edit-comment" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]"></textarea>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="document.getElementById('edit-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-[#251F3A]">Cancelar</button>
-        <button onclick="confirmEditSession()" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Alterações</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -174,12 +103,16 @@
 
 
   <!-- Auth Screen (Firebase Login / Cadastro) -->
-  <div id="auth-screen" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-[#F8F7FC] dark:bg-[#0F0D1A] p-4">
+  <div id="auth-screen" class="fixed inset-0 z-[45] flex items-center justify-center bg-[#F8F7FC] dark:bg-[#0F0D1A] p-4 overflow-y-auto">
     <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-3xl p-6 md:p-8 max-w-md w-full shadow-xl space-y-5">
       <div class="text-center">
         <img src="logo-fox.png" alt="Mentorix" class="w-20 h-20 object-contain mx-auto mb-3" />
         <h2 class="text-2xl font-extrabold text-brand-700 dark:text-brand-500">Mentorix</h2>
-        <p class="text-xs text-slate-500 dark:text-[#A59FC2] mt-1">Entre com seu e-mail para sincronizar seus estudos na nuvem</p>
+        <p class="text-xs text-slate-500 dark:text-[#A59FC2] mt-1">Entre com Google, e-mail ou telefone para sincronizar seus estudos na nuvem</p>
+      </div>
+
+      <div id="auth-inactivity-msg" class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs font-semibold text-amber-800 dark:text-amber-300 text-center">
+        Sua sessão foi encerrada automaticamente por inatividade. Entre novamente para continuar.
       </div>
 
       <!-- Google Login -->
@@ -234,16 +167,12 @@
 
       <p id="auth-error" class="hidden text-xs font-semibold text-rose-500 text-center"></p>
 
-      <div class="pt-2 border-t border-slate-100 dark:border-[#2D2645] text-center">
-        <button type="button" onclick="continueOfflineMode()" class="text-xs font-semibold text-slate-500 dark:text-[#A59FC2] hover:text-brand-600 transition">
-          Continuar no modo local (sem sincronização)
-        </button>
-      </div>
+
     </div>
   </div>
 
   <!-- Layout -->
-  <div class="flex min-h-screen">
+  <div id="app-shell" class="hidden flex min-h-screen">
     <!-- Sidebar Desktop -->
     <aside class="hidden md:flex md:flex-col w-64 border-r border-slate-200/80 dark:border-[#2D2645] bg-white dark:bg-[#1A1629] p-5 justify-between sticky top-0 h-screen">
       <div>
@@ -277,24 +206,21 @@
         </nav>
       </div>
 
-      <div class="pt-4 border-t border-slate-200/80 dark:border-[#2D2645] space-y-2.5">
-        <div id="user-info-desktop" class="hidden px-2 py-2 rounded-xl bg-slate-50 dark:bg-[#251F3A] border border-slate-200/60 dark:border-[#2D2645]">
-          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Conta conectada</p>
-          <p id="user-email-desktop" class="text-xs font-bold truncate text-brand-700 dark:text-brand-400"></p>
-          <button onclick="logoutFirebase()" class="mt-1.5 w-full py-1.5 rounded-lg text-[11px] font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">Sair da conta</button>
+      <div class="pt-4 border-t border-slate-200/80 dark:border-[#2D2645] space-y-2">
+        <div id="user-info-desktop" class="hidden px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-[#251F3A] border border-slate-200/60 dark:border-[#2D2645] flex items-center gap-2.5 cursor-pointer hover:border-brand-300 dark:hover:border-brand-700 transition" onclick="switchTab('configuracoes')" title="Gerenciar conta e configurações">
+          <div id="user-avatar-desktop" class="w-8 h-8 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-extrabold shrink-0">M</div>
+          <div class="min-w-0 flex-1">
+            <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 leading-none mb-0.5">Conectado</p>
+            <p id="user-email-desktop" class="text-xs font-bold truncate text-brand-700 dark:text-brand-400"></p>
+          </div>
         </div>
-        <button id="btn-login-open-desktop" onclick="showAuthScreen()" class="hidden w-full py-2 rounded-xl text-xs font-bold bg-brand-50 dark:bg-[#251F3A] text-brand-700 dark:text-brand-400 hover:opacity-80 transition">
-          Entrar / Sincronizar
-        </button>
         <button id="btn-install-pwa" onclick="installPWA()" class="hidden w-full py-2 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
-          📲 Instalar App
+          Instalar App
         </button>
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-medium text-slate-500 dark:text-[#A59FC2]">Tema</span>
-          <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-[#251F3A] text-slate-700 dark:text-[#F3F0FF] hover:opacity-80 transition">
-            <span class="theme-label">Escuro</span>
-          </button>
-        </div>
+        <button data-tab="configuracoes" class="nav-btn w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-colors text-slate-600 dark:text-[#A59FC2] hover:bg-slate-100 dark:hover:bg-[#251F3A]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Configurações</span>
+        </button>
       </div>
     </aside>
 
@@ -307,11 +233,9 @@
           <span class="font-extrabold text-lg text-brand-700 dark:text-brand-500">Mentorix</span>
         </div>
         <div class="flex items-center gap-2">
-          <button id="btn-logout-mobile" onclick="logoutFirebase()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-500 bg-rose-50 dark:bg-rose-950/30">Sair</button>
-          <button id="btn-login-mobile" onclick="showAuthScreen()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold text-brand-700 dark:text-brand-400 bg-brand-50 dark:bg-[#251F3A]">Entrar</button>
           <button id="btn-install-pwa-mobile" onclick="installPWA()" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white">Instalar</button>
-          <button onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-[#251F3A]">
-            <span class="theme-label">Escuro</span>
+          <button onclick="switchTab('configuracoes')" aria-label="Configurações" class="p-2 rounded-lg bg-slate-100 dark:bg-[#251F3A] text-slate-700 dark:text-[#F3F0FF]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           </button>
         </div>
       </header>
@@ -324,6 +248,7 @@
         <button data-tab="edital" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#A59FC2]">Edital</button>
         <button data-tab="notas" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#A59FC2]">Notas</button>
         <button data-tab="materias" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#A59FC2]">Matérias</button>
+        <button data-tab="configuracoes" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#A59FC2]">Configurações</button>
       </nav>
 
       <main class="p-4 md:p-8 max-w-5xl w-full mx-auto space-y-6">
@@ -638,19 +563,169 @@
             </div>
           </div>
 
-          <!-- Backup -->
-          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 class="font-bold text-sm">Backup Local (JSON)</h3>
-              <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Exporte ou importe todos os seus dados com segurança.</p>
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Backup JSON, tema, segurança e gerenciamento de conta ficam em <strong class="text-slate-700 dark:text-[#F3F0FF]">Configurações</strong>.</p>
+            <button onclick="switchTab('configuracoes')" class="px-3.5 py-1.5 rounded-lg bg-brand-50 dark:bg-[#251F3A] text-brand-700 dark:text-brand-400 text-xs font-bold hover:opacity-80 transition">Abrir Configurações</button>
+          </div>
+        </section>
+
+        <!-- TAB CONFIGURAÇÕES -->
+        <section id="tab-configuracoes" class="tab-panel hidden space-y-6">
+          <div>
+            <h2 class="text-2xl font-extrabold">Configurações</h2>
+            <p class="text-xs text-slate-500 dark:text-[#A59FC2] mt-0.5">Gerencie sua conta, segurança de sessão, aparência e dados do Mentorix.</p>
+          </div>
+
+          <!-- Conta & Acesso -->
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div id="cfg-user-avatar" class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center text-lg font-extrabold shrink-0">M</div>
+                <div class="min-w-0">
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Conta conectada</p>
+                  <p id="cfg-user-identifier" class="font-bold text-sm md:text-base truncate">-</p>
+                  <div id="cfg-user-providers" class="flex flex-wrap gap-1.5 mt-1"></div>
+                </div>
+              </div>
+              <span id="cfg-sync-badge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/50">Nuvem conectada</span>
             </div>
-            <div class="flex gap-2">
-              <button onclick="exportData()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#251F3A] text-xs font-bold">Exportar JSON</button>
-              <label class="px-4 py-2 rounded-xl bg-brand-50 dark:bg-[#251F3A] text-brand-700 dark:text-brand-500 text-xs font-bold cursor-pointer">
+
+            <!-- Vincular outro método / conta -->
+            <div class="pt-4 border-t border-slate-100 dark:border-[#2D2645] space-y-3">
+              <div>
+                <h3 class="font-bold text-sm">Vincular outro método de acesso</h3>
+                <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Associe Google, e-mail/senha ou telefone à mesma conta para entrar de qualquer forma sem perder seus dados.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-link-google" type="button" onclick="linkGoogleAccount()" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#251F3A] text-xs font-bold hover:opacity-85 transition flex items-center gap-2">
+                  <span>Vincular Google</span>
+                </button>
+                <button id="btn-toggle-link-email" type="button" onclick="toggleLinkPanel('email')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#251F3A] text-xs font-bold hover:opacity-85 transition">
+                  Vincular E-mail e Senha
+                </button>
+                <button id="btn-toggle-link-phone" type="button" onclick="toggleLinkPanel('phone')" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#251F3A] text-xs font-bold hover:opacity-85 transition">
+                  Vincular Telefone (SMS)
+                </button>
+              </div>
+
+              <!-- Subpainel Vincular E-mail -->
+              <form id="cfg-link-email-panel" onsubmit="linkEmailAccount(event)" class="hidden p-4 rounded-xl bg-slate-50 dark:bg-[#0F0D1A] border border-slate-200/80 dark:border-[#2D2645] space-y-3 max-w-md">
+                <p class="text-xs font-bold">Adicionar E-mail e Senha</p>
+                <input id="cfg-link-email" type="email" required placeholder="seu@email.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-white dark:bg-[#1A1629] text-xs" />
+                <input id="cfg-link-password" type="password" required minlength="6" placeholder="Senha (mínimo 6 caracteres)" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-white dark:bg-[#1A1629] text-xs" />
+                <div class="flex gap-2">
+                  <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Vincular agora</button>
+                  <button type="button" onclick="toggleLinkPanel('none')" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancelar</button>
+                </div>
+              </form>
+
+              <!-- Subpainel Vincular Telefone -->
+              <div id="cfg-link-phone-panel" class="hidden p-4 rounded-xl bg-slate-50 dark:bg-[#0F0D1A] border border-slate-200/80 dark:border-[#2D2645] space-y-3 max-w-md">
+                <p class="text-xs font-bold">Adicionar Telefone (SMS)</p>
+                <div id="cfg-link-phone-step1" class="space-y-2.5">
+                  <input id="cfg-link-phone-input" type="tel" placeholder="+5581999999999" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-white dark:bg-[#1A1629] text-xs font-mono" />
+                  <div id="recaptcha-link-container"></div>
+                  <div class="flex gap-2">
+                    <button id="btn-cfg-send-link-sms" type="button" onclick="sendLinkPhoneSMS()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Enviar SMS</button>
+                    <button type="button" onclick="toggleLinkPanel('none')" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500">Cancelar</button>
+                  </div>
+                </div>
+                <div id="cfg-link-phone-step2" class="hidden space-y-2.5">
+                  <input id="cfg-link-sms-code" type="text" maxlength="6" placeholder="Código de 6 dígitos" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-white dark:bg-[#1A1629] text-xs font-mono text-center tracking-widest" />
+                  <div class="flex gap-2">
+                    <button id="btn-cfg-verify-link-sms" type="button" onclick="confirmLinkPhoneSMS()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Confirmar código</button>
+                    <button type="button" onclick="resetLinkPhoneStep()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500">Voltar</button>
+                  </div>
+                </div>
+              </div>
+
+              <p id="cfg-link-feedback" class="hidden text-xs font-semibold"></p>
+            </div>
+
+            <!-- Trocar conta / Sair -->
+            <div class="pt-4 border-t border-slate-100 dark:border-[#2D2645] flex flex-wrap gap-2.5">
+              <button type="button" onclick="switchAccount()" class="px-4 py-2.5 rounded-xl bg-brand-50 dark:bg-[#251F3A] text-brand-700 dark:text-brand-400 text-xs font-bold hover:opacity-85 transition">
+                Entrar com outra conta
+              </button>
+              <button type="button" onclick="logoutFirebase(false, true)" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-900/50 text-xs font-bold hover:opacity-85 transition">
+                Sair do aplicativo
+              </button>
+            </div>
+          </div>
+
+          <!-- Segurança & Sessão -->
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="font-bold text-base">Segurança &amp; Sessão</h3>
+              <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Proteção automática quando você fica um período sem abrir o aplicativo.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <label for="cfg-inactivity-timeout" class="block text-sm font-bold">Saída automática por inatividade</label>
+                <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Cronômetros em execução mantêm a sessão ativa.</p>
+              </div>
+              <select id="cfg-inactivity-timeout" onchange="saveInactivityTimeout()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-xs font-bold">
+                <option value="3600000">Após 1 hora sem uso</option>
+                <option value="86400000">Após 24 horas sem uso</option>
+                <option value="259200000">Após 3 dias sem uso</option>
+                <option value="604800000">Após 7 dias sem uso (Padrão)</option>
+                <option value="1209600000">Após 14 dias sem uso</option>
+                <option value="2592000000">Após 30 dias sem uso</option>
+              </select>
+            </div>
+            <div class="text-xs text-slate-500 dark:text-[#A59FC2] pt-2 border-t border-slate-100 dark:border-[#2D2645]">
+              Última atividade registrada: <span id="cfg-last-active-text" class="font-mono font-bold text-slate-700 dark:text-[#F3F0FF]">-</span>
+            </div>
+          </div>
+
+          <!-- Aparência & Preferências -->
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 space-y-4">
+            <h3 class="font-bold text-base">Aparência &amp; Preferências</h3>
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-bold">Modo escuro</p>
+                <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Alterna entre o visual claro e escuro em todo o aplicativo.</p>
+              </div>
+              <button id="cfg-theme-toggle" type="button" onclick="toggleTheme()" class="relative inline-flex h-7 w-12 items-center rounded-full bg-slate-300 dark:bg-brand-600 transition-colors shrink-0" aria-label="Alternar modo escuro">
+                <span id="cfg-theme-knob" class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform translate-x-1 dark:translate-x-6"></span>
+              </button>
+            </div>
+            <div class="pt-3 border-t border-slate-100 dark:border-[#2D2645] flex items-center justify-between gap-3">
+              <div>
+                <p class="text-sm font-bold">Som e vibração dos temporizadores</p>
+                <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Toca aviso sonoro e vibra ao concluir Pomodoro ou contagem regressiva.</p>
+              </div>
+              <button id="cfg-sound-toggle" type="button" onclick="toggleSoundPref()" class="relative inline-flex h-7 w-12 items-center rounded-full bg-brand-600 transition-colors shrink-0" aria-label="Alternar som e vibração">
+                <span id="cfg-sound-knob" class="inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform translate-x-6"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Dados & Backup -->
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 space-y-4">
+            <div>
+              <h3 class="font-bold text-base">Dados, Backup &amp; Aplicativo</h3>
+              <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Seus registros ficam salvos na nuvem da sua conta e você pode manter cópias em JSON.</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" onclick="exportData()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#251F3A] text-xs font-bold hover:opacity-85 transition">Exportar JSON</button>
+              <label class="px-4 py-2 rounded-xl bg-brand-50 dark:bg-[#251F3A] text-brand-700 dark:text-brand-400 text-xs font-bold cursor-pointer hover:opacity-85 transition">
                 Importar JSON
                 <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
               </label>
+              <button type="button" onclick="forceCloudSync()" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:opacity-85 transition">Sincronizar agora</button>
+              <button type="button" onclick="forceAppUpdate()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] text-xs font-bold hover:opacity-85 transition">Atualizar app / Limpar cache</button>
             </div>
+            <p id="cfg-data-feedback" class="hidden text-xs font-semibold text-emerald-600 dark:text-emerald-400"></p>
+          </div>
+
+          <!-- Sobre -->
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-sm">Mentorix <span class="font-mono text-xs text-brand-600 dark:text-brand-400 ml-1">v9</span></p>
+              <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Acesso obrigatório autenticado com sincronização na nuvem (Firebase).</p>
+            </div>
+            <button id="btn-install-pwa-cfg" type="button" onclick="installPWA()" class="hidden px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Instalar na tela inicial</button>
           </div>
         </section>
 
@@ -782,10 +857,41 @@
     let donutChart = null;
     let barChart = null;
 
+    function emptyState() {
+      return {
+        subjects: [],
+        sessions: [],
+        exams: [],
+        simulados: [],
+        edital: [],
+        notes: [],
+        goals: { dailyHours: 8, weeklyHours: 48 },
+        prefs: {
+          inactivityMs: parseInt(localStorage.getItem('mentorix_inactivity_ms'), 10) || (7 * 86400000),
+          soundEnabled: localStorage.getItem('mentorix_sound') !== '0'
+        },
+        lastBackup: Date.now()
+      };
+    }
+
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) { const p = JSON.parse(raw); if (!p.edital) p.edital = []; if (!p.notes) p.notes = []; if (!p.goals) p.goals = { dailyHours: 8, weeklyHours: 48 }; return p; }
-      return { subjects: [], sessions: [], exams: [], simulados: [], edital: [], notes: [], goals: { dailyHours: 8, weeklyHours: 48 }, lastBackup: Date.now() };
+      if (raw) {
+        try {
+          const p = JSON.parse(raw);
+          if (!p.edital) p.edital = [];
+          if (!p.notes) p.notes = [];
+          if (!p.goals) p.goals = { dailyHours: 8, weeklyHours: 48 };
+          if (!p.prefs) {
+            p.prefs = {
+              inactivityMs: parseInt(localStorage.getItem('mentorix_inactivity_ms'), 10) || (7 * 86400000),
+              soundEnabled: localStorage.getItem('mentorix_sound') !== '0'
+            };
+          }
+          return p;
+        } catch (e) {}
+      }
+      return emptyState();
     }
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -796,6 +902,12 @@
     function updateThemeLabels() {
       const isDark = document.documentElement.classList.contains('dark');
       document.querySelectorAll('.theme-label').forEach(el => el.textContent = isDark ? 'Claro' : 'Escuro');
+      const tBtn = document.getElementById('cfg-theme-toggle');
+      const tKnob = document.getElementById('cfg-theme-knob');
+      if (tBtn && tKnob) {
+        tBtn.className = 'relative inline-flex h-7 w-12 items-center rounded-full transition-colors shrink-0 ' + (isDark ? 'bg-brand-600' : 'bg-slate-300');
+        tKnob.className = 'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ' + (isDark ? 'translate-x-6' : 'translate-x-1');
+      }
     }
     function toggleTheme() {
       document.documentElement.classList.toggle('dark');
@@ -818,6 +930,7 @@
       if (tabId === 'simulados') renderSimulados();
       if (tabId === 'edital') renderEdital();
       if (tabId === 'notas') renderNotes();
+      if (tabId === 'configuracoes') renderSettings();
     }
     document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
@@ -1299,6 +1412,7 @@
 
     // Alert Sound & Vibration (Web Audio API — zero external files)
     function playAlertSound() {
+      if (localStorage.getItem('mentorix_sound') === '0') return;
       try {
         if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1471,77 +1585,6 @@
             </tbody>
           </table>
         
-  <!-- Manual Session Modal -->
-  <div id="manual-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
-    <div class="bg-white dark:bg-[#1A1629] border border-slate-200 dark:border-[#2D2645] rounded-3xl p-6 max-w-md w-full space-y-4 shadow-xl">
-      <h3 class="font-extrabold text-lg">Registrar Sessão Manual</h3>
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Matéria</label>
-          <input id="man-subject" list="subjects-datalist" placeholder="Ex: Direito Constitucional" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Subassunto</label>
-          <input id="man-topic" placeholder="Ex: Direitos Fundamentais" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Duração (minutos)</label>
-            <input id="man-minutes" type="number" min="1" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-mono font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Data</label>
-            <input id="man-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Comentários (opcional)</label>
-          <textarea id="man-comment" rows="2" placeholder="Ex: Estudei pelo PDF sem cronômetro..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]"></textarea>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="document.getElementById('manual-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-[#251F3A]">Cancelar</button>
-        <button onclick="saveManualSession()" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Sessão</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Edit Session Modal -->
-  <div id="edit-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
-    <div class="bg-white dark:bg-[#1A1629] border border-slate-200 dark:border-[#2D2645] rounded-3xl p-6 max-w-md w-full space-y-4 shadow-xl">
-      <h3 class="font-extrabold text-lg">Editar Sessão</h3>
-      <input type="hidden" id="edit-id" />
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Matéria</label>
-          <input id="edit-subject" list="subjects-datalist" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Subassunto</label>
-          <input id="edit-topic" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Duração (minutos)</label>
-            <input id="edit-minutes" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-mono font-bold" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Data</label>
-            <input id="edit-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Comentários</label>
-          <textarea id="edit-comment" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]"></textarea>
-        </div>
-      </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button onclick="document.getElementById('edit-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-[#251F3A]">Cancelar</button>
-        <button onclick="confirmEditSession()" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Alterações</button>
-      </div>
-    </div>
-  </div>
-
   <script>window.onload = () => window.print();<\/script>
         </body>
         </html>
@@ -1556,8 +1599,10 @@
       deferredPrompt = e;
       const b1 = document.getElementById('btn-install-pwa');
       const b2 = document.getElementById('btn-install-pwa-mobile');
+      const b3 = document.getElementById('btn-install-pwa-cfg');
       if (b1) b1.classList.remove('hidden');
       if (b2) b2.classList.remove('hidden');
+      if (b3) b3.classList.remove('hidden');
     });
     function installPWA() {
       if (!deferredPrompt) return;
@@ -1566,8 +1611,10 @@
         deferredPrompt = null;
         const b1 = document.getElementById('btn-install-pwa');
         const b2 = document.getElementById('btn-install-pwa-mobile');
+        const b3 = document.getElementById('btn-install-pwa-cfg');
         if (b1) b1.classList.add('hidden');
         if (b2) b2.classList.add('hidden');
+        if (b3) b3.classList.add('hidden');
       });
     }
 
@@ -1796,6 +1843,80 @@
 
     let recaptchaVerifier = null;
     let phoneConfirmationResult = null;
+    let linkRecaptchaVerifier = null;
+    let linkPhoneConfirmationResult = null;
+    let lastActivityWriteTs = 0;
+
+    const DEFAULT_INACTIVITY_MS = 7 * 86400000; // 7 dias
+    const LAST_ACTIVE_KEY = 'mentorix_last_active';
+    const INACTIVITY_MS_KEY = 'mentorix_inactivity_ms';
+    const UID_KEY = 'mentorix_uid';
+
+    function getInactivityTimeoutMs() {
+      const saved = parseInt(localStorage.getItem(INACTIVITY_MS_KEY), 10);
+      if (!isNaN(saved) && saved >= 3600000) return saved;
+      if (state.prefs && state.prefs.inactivityMs >= 3600000) return state.prefs.inactivityMs;
+      return DEFAULT_INACTIVITY_MS;
+    }
+
+    function recordActivity(force = false) {
+      if (!currentUser) return;
+      const now = Date.now();
+      if (!force && (now - lastActivityWriteTs) < 30000) return;
+      lastActivityWriteTs = now;
+      localStorage.setItem(LAST_ACTIVE_KEY, String(now));
+    }
+
+    function isSessionExpired() {
+      const raw = localStorage.getItem(LAST_ACTIVE_KEY);
+      if (!raw) return false;
+      const last = parseInt(raw, 10);
+      if (isNaN(last)) return false;
+      return (Date.now() - last) > getInactivityTimeoutMs();
+    }
+
+    function checkInactivityLogout() {
+      if (!currentUser) return false;
+      if (isRunning || simInterval) {
+        recordActivity(false);
+        return false;
+      }
+      if (isSessionExpired()) {
+        logoutFirebase(true, false);
+        return true;
+      }
+      return false;
+    }
+
+    function clearActiveTimersAndLocalCache() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      isRunning = false;
+      elapsedSeconds = 0;
+      if (simInterval) {
+        clearInterval(simInterval);
+        simInterval = null;
+      }
+      const btnStart = document.getElementById('btn-start');
+      const btnPause = document.getElementById('btn-pause');
+      const btnStop = document.getElementById('btn-stop');
+      if (btnStart) { btnStart.classList.remove('hidden'); btnStart.textContent = 'Iniciar'; }
+      if (btnPause) btnPause.classList.add('hidden');
+      if (btnStop) btnStop.classList.add('hidden');
+      const simStart = document.getElementById('sim-start-btn');
+      const simStop = document.getElementById('sim-stop-btn');
+      if (simStart) simStart.classList.remove('hidden');
+      if (simStop) simStop.classList.add('hidden');
+      if (document.body.classList.contains('zen-mode')) document.body.classList.remove('zen-mode');
+
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('mentorix_auto_backup');
+      localStorage.removeItem(UID_KEY);
+      localStorage.removeItem(LAST_ACTIVE_KEY);
+      state = emptyState();
+    }
 
     function setAuthMode(mode) {
       authMode = mode;
@@ -1824,18 +1945,25 @@
       }
     }
 
+    function hideInactivityNotice() {
+      const n = document.getElementById('auth-inactivity-msg');
+      if (n) n.classList.add('hidden');
+    }
+
     async function loginWithGoogle() {
       if (!fbAuth) return;
       const errEl = document.getElementById('auth-error');
       errEl.classList.add('hidden');
+      hideInactivityNotice();
       try {
         const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
         await fbAuth.signInWithPopup(provider);
-        localStorage.removeItem('mentorix_offline_choice');
       } catch (err) {
         let msg = 'Erro ao entrar com Google.';
         if (err.code === 'auth/popup-closed-by-user') msg = 'Janela de login fechada.';
         else if (err.code === 'auth/unauthorized-domain') msg = 'Domínio não autorizado no Firebase Authentication (Settings → Authorized domains).';
+        else if (err.code === 'auth/account-exists-with-different-credential') msg = 'Este e-mail já está vinculado a outro método de login. Entre por ele e vincule o Google em Configurações.';
         errEl.textContent = msg;
         errEl.classList.remove('hidden');
       }
@@ -1845,6 +1973,7 @@
       if (!fbAuth) return;
       const errEl = document.getElementById('auth-error');
       errEl.classList.add('hidden');
+      hideInactivityNotice();
       let phone = document.getElementById('auth-phone-number').value.trim().replace(/[\s\-()]/g, '');
       if (!phone.startsWith('+')) phone = '+55' + phone;
       if (phone.length < 12) {
@@ -1882,7 +2011,6 @@
       btn.textContent = 'Verificando...';
       try {
         await phoneConfirmationResult.confirm(code);
-        localStorage.removeItem('mentorix_offline_choice');
         resetPhoneStep();
       } catch (err) {
         errEl.textContent = 'Código inválido ou expirado.';
@@ -1899,36 +2027,51 @@
       document.getElementById('auth-sms-code').value = '';
     }
 
-    function showAuthScreen() {
-      document.getElementById('auth-screen').classList.remove('hidden');
+    function showAuthScreen(dueToInactivity = false) {
+      const authEl = document.getElementById('auth-screen');
+      const appEl = document.getElementById('app-shell');
+      if (authEl) authEl.classList.remove('hidden');
+      if (appEl) appEl.classList.add('hidden');
+      const msgEl = document.getElementById('auth-inactivity-msg');
+      if (msgEl) msgEl.classList.toggle('hidden', !dueToInactivity);
+      const errEl = document.getElementById('auth-error');
+      if (errEl) errEl.classList.add('hidden');
     }
+
     function hideAuthScreen() {
-      document.getElementById('auth-screen').classList.add('hidden');
+      const authEl = document.getElementById('auth-screen');
+      const appEl = document.getElementById('app-shell');
+      if (authEl) authEl.classList.add('hidden');
+      if (appEl) appEl.classList.remove('hidden');
     }
-    function continueOfflineMode() {
-      localStorage.setItem('mentorix_offline_choice', '1');
-      hideAuthScreen();
-      updateUserUI(null);
+
+    function getProviderLabel(providerId) {
+      if (providerId === 'google.com') return 'Google';
+      if (providerId === 'password') return 'E-mail/Senha';
+      if (providerId === 'phone') return 'Telefone SMS';
+      return providerId;
+    }
+
+    function getUserDisplayLabel(user) {
+      if (!user) return '-';
+      return user.email || user.phoneNumber || user.displayName || 'Conta conectada';
     }
 
     function updateUserUI(user) {
       const infoDesk = document.getElementById('user-info-desktop');
       const emailDesk = document.getElementById('user-email-desktop');
-      const loginDesk = document.getElementById('btn-login-open-desktop');
-      const logoutMob = document.getElementById('btn-logout-mobile');
-      const loginMob = document.getElementById('btn-login-mobile');
-
+      const avatarDesk = document.getElementById('user-avatar-desktop');
       if (user) {
+        const label = getUserDisplayLabel(user);
+        const initial = label.replace(/[^a-zA-Z0-9]/g, '').charAt(0).toUpperCase() || 'M';
         if (infoDesk) infoDesk.classList.remove('hidden');
-        if (emailDesk) emailDesk.textContent = user.email || user.phoneNumber || 'Conta conectada';
-        if (loginDesk) loginDesk.classList.add('hidden');
-        if (logoutMob) logoutMob.classList.remove('hidden');
-        if (loginMob) loginMob.classList.add('hidden');
+        if (emailDesk) emailDesk.textContent = label;
+        if (avatarDesk) avatarDesk.textContent = initial;
       } else {
         if (infoDesk) infoDesk.classList.add('hidden');
-        if (loginDesk) loginDesk.classList.remove('hidden');
-        if (logoutMob) logoutMob.classList.add('hidden');
-        if (loginMob) loginMob.classList.remove('hidden');
+      }
+      if (!document.getElementById('tab-configuracoes').classList.contains('hidden')) {
+        renderSettings();
       }
     }
 
@@ -1940,6 +2083,7 @@
       const errEl = document.getElementById('auth-error');
       const btn = document.getElementById('auth-submit-btn');
       errEl.classList.add('hidden');
+      hideInactivityNotice();
       btn.disabled = true;
       btn.textContent = authMode === 'login' ? 'Entrando...' : 'Criando conta...';
 
@@ -1949,7 +2093,6 @@
         } else {
           await fbAuth.createUserWithEmailAndPassword(email, password);
         }
-        localStorage.removeItem('mentorix_offline_choice');
         document.getElementById('auth-password').value = '';
       } catch (err) {
         let msg = 'Erro ao autenticar. Verifique seus dados.';
@@ -1970,15 +2113,267 @@
       }
     }
 
-    async function logoutFirebase() {
+    async function logoutFirebase(dueToInactivity = false, askConfirm = false) {
       if (!fbAuth) return;
+      if (askConfirm) {
+        const msg = (isRunning || simInterval)
+          ? 'Há um cronômetro em andamento. Deseja encerrar a sessão e sair do aplicativo?'
+          : 'Deseja realmente sair do aplicativo?';
+        if (!confirm(msg)) return;
+      }
       if (cloudUnsubscribe) {
         cloudUnsubscribe();
         cloudUnsubscribe = null;
       }
-      await fbAuth.signOut();
-      localStorage.removeItem('mentorix_offline_choice');
-      showAuthScreen();
+      try {
+        await fbAuth.signOut();
+      } catch (e) {
+        console.warn('Sign out warning:', e);
+      }
+      currentUser = null;
+      clearActiveTimersAndLocalCache();
+      updateUserUI(null);
+      showAuthScreen(dueToInactivity);
+    }
+
+    async function switchAccount() {
+      if (!fbAuth) return;
+      const msg = (isRunning || simInterval)
+        ? 'Há um cronômetro em andamento. Deseja sair desta conta para entrar com outra?'
+        : 'Deseja sair da conta atual para entrar com outra?';
+      if (!confirm(msg)) return;
+      await logoutFirebase(false, false);
+      setAuthMode('login');
+    }
+
+    // === CONFIGURAÇÕES & VINCULAÇÃO DE CONTAS ===
+    function setLinkFeedback(text, isError = false) {
+      const el = document.getElementById('cfg-link-feedback');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'text-xs font-semibold ' + (isError ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400');
+      el.classList.remove('hidden');
+    }
+
+    function setDataFeedback(text, isError = false) {
+      const el = document.getElementById('cfg-data-feedback');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'text-xs font-semibold ' + (isError ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400');
+      el.classList.remove('hidden');
+    }
+
+    function toggleLinkPanel(panel) {
+      const ep = document.getElementById('cfg-link-email-panel');
+      const pp = document.getElementById('cfg-link-phone-panel');
+      const fb = document.getElementById('cfg-link-feedback');
+      if (fb) fb.classList.add('hidden');
+      if (ep) ep.classList.toggle('hidden', panel !== 'email');
+      if (pp) pp.classList.toggle('hidden', panel !== 'phone');
+    }
+
+    function resetLinkPhoneStep() {
+      document.getElementById('cfg-link-phone-step1').classList.remove('hidden');
+      document.getElementById('cfg-link-phone-step2').classList.add('hidden');
+      document.getElementById('cfg-link-sms-code').value = '';
+    }
+
+    function friendlyLinkError(err) {
+      if (err.code === 'auth/provider-already-linked') return 'Este método já está vinculado à sua conta.';
+      if (err.code === 'auth/credential-already-in-use' || err.code === 'auth/email-already-in-use') return 'Esta credencial já pertence a outra conta do Mentorix.';
+      if (err.code === 'auth/requires-recent-login') return 'Por segurança, saia e entre novamente antes de vincular outro método.';
+      if (err.code === 'auth/popup-closed-by-user') return 'Janela fechada antes de concluir a vinculação.';
+      if (err.code === 'auth/weak-password') return 'A senha deve ter pelo menos 6 caracteres.';
+      if (err.code === 'auth/unauthorized-domain') return 'Domínio não autorizado no Firebase Authentication.';
+      return 'Não foi possível vincular: ' + (err.message || err.code || 'erro desconhecido');
+    }
+
+    async function linkGoogleAccount() {
+      if (!currentUser) return;
+      try {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await currentUser.linkWithPopup(provider);
+        setLinkFeedback('Conta Google vinculada com sucesso!');
+        renderSettings();
+      } catch (err) {
+        setLinkFeedback(friendlyLinkError(err), true);
+      }
+    }
+
+    async function linkEmailAccount(event) {
+      event.preventDefault();
+      if (!currentUser) return;
+      const email = document.getElementById('cfg-link-email').value.trim();
+      const password = document.getElementById('cfg-link-password').value;
+      try {
+        const cred = firebase.auth.EmailAuthProvider.credential(email, password);
+        await currentUser.linkWithCredential(cred);
+        document.getElementById('cfg-link-email').value = '';
+        document.getElementById('cfg-link-password').value = '';
+        toggleLinkPanel('none');
+        setLinkFeedback('E-mail e senha vinculados com sucesso!');
+        renderSettings();
+      } catch (err) {
+        setLinkFeedback(friendlyLinkError(err), true);
+      }
+    }
+
+    async function sendLinkPhoneSMS() {
+      if (!currentUser) return;
+      let phone = document.getElementById('cfg-link-phone-input').value.trim().replace(/[\s\-()]/g, '');
+      if (!phone.startsWith('+')) phone = '+55' + phone;
+      if (phone.length < 12) {
+        setLinkFeedback('Digite o número com DDD. Ex: +5581999999999', true);
+        return;
+      }
+      const btn = document.getElementById('btn-cfg-send-link-sms');
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+      try {
+        if (!linkRecaptchaVerifier) {
+          linkRecaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-link-container', { size: 'normal' });
+        }
+        linkPhoneConfirmationResult = await currentUser.linkWithPhoneNumber(phone, linkRecaptchaVerifier);
+        document.getElementById('cfg-link-phone-step1').classList.add('hidden');
+        document.getElementById('cfg-link-phone-step2').classList.remove('hidden');
+        setLinkFeedback('Código SMS enviado! Digite os 6 dígitos.');
+      } catch (err) {
+        setLinkFeedback(friendlyLinkError(err), true);
+        if (linkRecaptchaVerifier) { try { linkRecaptchaVerifier.clear(); } catch(e){} linkRecaptchaVerifier = null; }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Enviar SMS';
+      }
+    }
+
+    async function confirmLinkPhoneSMS() {
+      if (!linkPhoneConfirmationResult) return;
+      const code = document.getElementById('cfg-link-sms-code').value.trim();
+      const btn = document.getElementById('btn-cfg-verify-link-sms');
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+      try {
+        await linkPhoneConfirmationResult.confirm(code);
+        resetLinkPhoneStep();
+        toggleLinkPanel('none');
+        setLinkFeedback('Telefone vinculado com sucesso!');
+        renderSettings();
+      } catch (err) {
+        setLinkFeedback('Código inválido ou expirado.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirmar código';
+      }
+    }
+
+    function saveInactivityTimeout() {
+      const sel = document.getElementById('cfg-inactivity-timeout');
+      if (!sel) return;
+      const ms = parseInt(sel.value, 10) || DEFAULT_INACTIVITY_MS;
+      localStorage.setItem(INACTIVITY_MS_KEY, String(ms));
+      if (!state.prefs) state.prefs = {};
+      state.prefs.inactivityMs = ms;
+      recordActivity(true);
+      saveState();
+      renderSettings();
+    }
+
+    function toggleSoundPref() {
+      const currentlyOn = localStorage.getItem('mentorix_sound') !== '0';
+      const next = !currentlyOn;
+      localStorage.setItem('mentorix_sound', next ? '1' : '0');
+      if (!state.prefs) state.prefs = {};
+      state.prefs.soundEnabled = next;
+      saveState();
+      renderSoundToggle();
+      if (next) playAlertSound();
+    }
+
+    function renderSoundToggle() {
+      const on = localStorage.getItem('mentorix_sound') !== '0';
+      const btn = document.getElementById('cfg-sound-toggle');
+      const knob = document.getElementById('cfg-sound-knob');
+      if (!btn || !knob) return;
+      btn.className = 'relative inline-flex h-7 w-12 items-center rounded-full transition-colors shrink-0 ' + (on ? 'bg-brand-600' : 'bg-slate-300 dark:bg-[#2D2645]');
+      knob.className = 'inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ' + (on ? 'translate-x-6' : 'translate-x-1');
+    }
+
+    async function forceCloudSync() {
+      if (!fbDb || !currentUser) {
+        setDataFeedback('Nenhuma conta conectada para sincronizar.', true);
+        return;
+      }
+      try {
+        await fbDb.collection('users').doc(currentUser.uid).set({
+          mentorixData: state,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        setDataFeedback('Sincronizado na nuvem agora (' + new Date().toLocaleTimeString('pt-BR') + ').');
+      } catch (err) {
+        setDataFeedback('Falha ao sincronizar. Verifique sua conexão.', true);
+      }
+    }
+
+    async function forceAppUpdate() {
+      if (!confirm('Isso vai limpar o cache local da versão antiga e recarregar o aplicativo. Seus dados na nuvem não serão apagados. Continuar?')) return;
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update()));
+        }
+      } catch (e) {}
+      window.location.reload();
+    }
+
+    function renderSettings() {
+      updateThemeLabels();
+      renderSoundToggle();
+      const user = currentUser;
+      const avEl = document.getElementById('cfg-user-avatar');
+      const idEl = document.getElementById('cfg-user-identifier');
+      const provEl = document.getElementById('cfg-user-providers');
+      if (user) {
+        const label = getUserDisplayLabel(user);
+        if (avEl) avEl.textContent = label.replace(/[^a-zA-Z0-9]/g, '').charAt(0).toUpperCase() || 'M';
+        if (idEl) idEl.textContent = label;
+        const providers = (user.providerData || []).map(p => p.providerId);
+        if (provEl) {
+          provEl.innerHTML = providers.map(pid =>
+            `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-50 dark:bg-[#251F3A] text-brand-700 dark:text-brand-400">${getProviderLabel(pid)}</span>`
+          ).join('');
+        }
+        const btnG = document.getElementById('btn-link-google');
+        const btnE = document.getElementById('btn-toggle-link-email');
+        const btnP = document.getElementById('btn-toggle-link-phone');
+        const hasG = providers.includes('google.com');
+        const hasE = providers.includes('password');
+        const hasP = providers.includes('phone');
+        if (btnG) { btnG.disabled = hasG; btnG.textContent = hasG ? 'Google vinculado' : 'Vincular Google'; btnG.classList.toggle('opacity-50', hasG); }
+        if (btnE) { btnE.disabled = hasE; btnE.textContent = hasE ? 'E-mail/Senha vinculado' : 'Vincular E-mail e Senha'; btnE.classList.toggle('opacity-50', hasE); }
+        if (btnP) { btnP.disabled = hasP; btnP.textContent = hasP ? 'Telefone vinculado' : 'Vincular Telefone (SMS)'; btnP.classList.toggle('opacity-50', hasP); }
+      }
+      const sel = document.getElementById('cfg-inactivity-timeout');
+      if (sel) sel.value = String(getInactivityTimeoutMs());
+      const lastRaw = localStorage.getItem(LAST_ACTIVE_KEY);
+      const lastTxt = document.getElementById('cfg-last-active-text');
+      if (lastTxt) {
+        lastTxt.textContent = lastRaw ? new Date(parseInt(lastRaw, 10)).toLocaleString('pt-BR') : 'Agora';
+      }
+      const syncBadge = document.getElementById('cfg-sync-badge');
+      if (syncBadge) {
+        if (navigator.onLine) {
+          syncBadge.textContent = 'Nuvem conectada';
+          syncBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200/70 dark:border-emerald-800/50';
+        } else {
+          syncBadge.textContent = 'Sem internet';
+          syncBadge.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 border border-amber-200/70 dark:border-amber-800/50';
+        }
+      }
     }
 
     function syncStateToCloud() {
@@ -2000,6 +2395,7 @@
       if (!document.getElementById('tab-simulados').classList.contains('hidden')) renderSimulados();
       if (!document.getElementById('tab-edital').classList.contains('hidden')) renderEdital();
       if (!document.getElementById('tab-notas').classList.contains('hidden')) renderNotes();
+      if (!document.getElementById('tab-configuracoes').classList.contains('hidden')) renderSettings();
     }
 
     function subscribeToUserData(user) {
@@ -2009,6 +2405,7 @@
         if (doc.exists && doc.data().mentorixData) {
           isApplyingCloudUpdate = true;
           const remote = doc.data().mentorixData;
+          const remotePrefs = remote.prefs || {};
           state = {
             subjects: remote.subjects || [],
             sessions: remote.sessions || [],
@@ -2017,13 +2414,18 @@
             edital: remote.edital || [],
             notes: remote.notes || [],
             goals: remote.goals || { dailyHours: 8, weeklyHours: 48 },
+            prefs: {
+              inactivityMs: remotePrefs.inactivityMs || parseInt(localStorage.getItem(INACTIVITY_MS_KEY), 10) || DEFAULT_INACTIVITY_MS,
+              soundEnabled: typeof remotePrefs.soundEnabled === 'boolean' ? remotePrefs.soundEnabled : (localStorage.getItem('mentorix_sound') !== '0')
+            },
             lastBackup: remote.lastBackup || Date.now()
           };
+          localStorage.setItem(INACTIVITY_MS_KEY, String(state.prefs.inactivityMs));
+          localStorage.setItem('mentorix_sound', state.prefs.soundEnabled ? '1' : '0');
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           isApplyingCloudUpdate = false;
           refreshAllViews();
         } else {
-          // Primeira vez deste usuário: sobe o estado inicial vazio ou local atual
           syncStateToCloud();
         }
       }, err => {
@@ -2031,28 +2433,64 @@
       });
     }
 
+    // Monitoramento de atividade e expiração automática
+    ['click', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
+      window.addEventListener(evt, () => {
+        if (!currentUser) return;
+        if (!checkInactivityLogout()) recordActivity(false);
+      }, { passive: true });
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && currentUser) {
+        if (!checkInactivityLogout()) recordActivity(true);
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (currentUser && !checkInactivityLogout()) recordActivity(false);
+    });
+    window.addEventListener('online', () => {
+      if (!document.getElementById('tab-configuracoes').classList.contains('hidden')) renderSettings();
+    });
+    window.addEventListener('offline', () => {
+      if (!document.getElementById('tab-configuracoes').classList.contains('hidden')) renderSettings();
+    });
+    setInterval(() => {
+      if (currentUser) checkInactivityLogout();
+    }, 60000);
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       updateThemeLabels();
+      renderSoundToggle();
       renderPalette();
-      renderDatalists();
-      renderCountdown();
-      renderStreak();
-      renderGoals();
-      checkBackupAlert(); renderGoals();
       if (fbAuth) {
         fbAuth.onAuthStateChanged(user => {
-          currentUser = user;
-          updateUserUI(user);
           if (user) {
+            currentUser = user;
+            if (isSessionExpired()) {
+              logoutFirebase(true, false);
+              return;
+            }
+            const lastUid = localStorage.getItem(UID_KEY);
+            if (lastUid && lastUid !== user.uid) {
+              localStorage.removeItem(STORAGE_KEY);
+              localStorage.removeItem('mentorix_auto_backup');
+              state = emptyState();
+            }
+            localStorage.setItem(UID_KEY, user.uid);
+            recordActivity(true);
+            updateUserUI(user);
             hideAuthScreen();
+            refreshAllViews();
             subscribeToUserData(user);
-          } else if (localStorage.getItem('mentorix_offline_choice') === '1') {
-            hideAuthScreen();
           } else {
-            showAuthScreen();
+            currentUser = null;
+            updateUserUI(null);
+            showAuthScreen(false);
           }
         });
+      } else {
+        showAuthScreen(false);
       }
       setTimeout(() => {
         const sp = document.getElementById('splash-screen');

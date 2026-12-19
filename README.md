@@ -1,21 +1,20 @@
-# Mentorix
+# Mentorix (v9)
 
-Aplicativo web (PWA) para registro e análise de tempo de estudo.
+Aplicativo web (PWA) para registro e análise de tempo de estudo com login obrigatório e sincronização na nuvem (Firebase).
 
-## Funcionalidades
-- **3 Modos de Estudo:** Livre (Manual), Regressivo (Meta) e Pomodoro configurável.
-- **Organização por Cores:** Paleta de 24 cores + seletor livre, com herança automática para subassuntos.
-- **Estatísticas Interativas:** Filtros (1d, 7d, 30d, 1 ano, intervalo personalizado e mês), gráfico de rosca com *drill-down* e gráfico de barras.
-- **Ambiente de Simulados:** Temporizador regressivo dedicado com histórico e observações.
-- **Contagem Regressiva:** Acompanhamento de dias restantes até seus concursos-alvo.
-- **Tema Claro / Escuro:** Salvo automaticamente no navegador.
-- **Offline / PWA:** Suporte a instalação na tela inicial e funcionamento offline via Service Worker (`sw.js`).
-- **Backup Local:** Exportação e importação em JSON.
+## Funcionalidades Principais
+- **Acesso Autenticado (Obrigatório):** Login via Google, E-mail/Senha ou Telefone (SMS), sem modo anônimo.
+- **Saída Automática por Inatividade:** Encerra a sessão após o período configurado sem uso (padrão: 7 dias; configurável de 1 hora a 30 dias). Cronômetros ativos preservam a sessão.
+- **Aba Configurações (no rodapé da barra lateral):** Gerencie modo escuro, som/vibração dos temporizadores, tempo de inatividade, vinculação de múltiplos métodos de login (Google, E-mail/Senha, Telefone), troca de conta, saída do aplicativo, backup JSON, sincronização manual e limpeza de cache PWA.
+- **3 Modos de Estudo:** Livre (Manual), Regressivo (Meta) e Pomodoro configurável, além de Modo Foco Total (Zen) e sessão manual.
+- **Estatísticas Interativas:** Filtros de período, gráfico de rosca com *drill-down* por subassunto, barras diárias, exportação CSV e relatório para impressão/PDF.
+- **Simulados, Edital Verticalizado, Anotações/Post-its, Ofensiva e Metas.**
 
 ## Arquivos do Repositório
 - `index.html` — Aplicação principal.
 - `manifest.json` — Manifesto PWA.
-- `sw.js` — Service Worker para cache offline.
+- `sw.js` — Service Worker (`mentorix-cache-v8`).
+- `logo-fox.png` — Mascote oficial.
 - `apple-touch-icon.png` — Ícone iOS (180x180).
 - `icon-192.png` — Ícone PWA (192x192).
 - `icon-512.png` — Ícone PWA (512x512).
