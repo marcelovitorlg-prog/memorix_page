@@ -9,6 +9,78 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Manual Session Modal -->
+  <div id="manual-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white dark:bg-[#1A1629] border border-slate-200 dark:border-[#2D2645] rounded-3xl p-6 max-w-md w-full space-y-4 shadow-xl">
+      <h3 class="font-extrabold text-lg">Registrar Sessão Manual</h3>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Matéria</label>
+          <input id="man-subject" list="subjects-datalist" placeholder="Ex: Direito Constitucional" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Subassunto</label>
+          <input id="man-topic" placeholder="Ex: Direitos Fundamentais" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Duração (minutos)</label>
+            <input id="man-minutes" type="number" min="1" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Data</label>
+            <input id="man-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Comentários (opcional)</label>
+          <textarea id="man-comment" rows="2" placeholder="Ex: Estudei pelo PDF sem cronômetro..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('manual-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-[#251F3A]">Cancelar</button>
+        <button onclick="saveManualSession()" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Sessão</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Session Modal -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white dark:bg-[#1A1629] border border-slate-200 dark:border-[#2D2645] rounded-3xl p-6 max-w-md w-full space-y-4 shadow-xl">
+      <h3 class="font-extrabold text-lg">Editar Sessão</h3>
+      <input type="hidden" id="edit-id" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Matéria</label>
+          <input id="edit-subject" list="subjects-datalist" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Subassunto</label>
+          <input id="edit-topic" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Duração (minutos)</label>
+            <input id="edit-minutes" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Data</label>
+            <input id="edit-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Comentários</label>
+          <textarea id="edit-comment" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('edit-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-[#251F3A]">Cancelar</button>
+        <button onclick="confirmEditSession()" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -44,6 +116,35 @@
       100% { width: 100%; }
     }
     .splash-bar { animation: progressLoad 1.3s ease-out forwards; }
+    /* Modo Zen (Foco Total) */
+    body.zen-mode aside,
+    body.zen-mode header,
+    body.zen-mode nav.md\:hidden,
+    body.zen-mode #countdown-banner,
+    body.zen-mode #goals-banner,
+    body.zen-mode #backup-alert {
+      display: none !important;
+    }
+    body.zen-mode main {
+      max-width: 900px;
+      padding-top: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    /* Suporte otimizado ao modo paisagem (Landscape) em tablets/celulares */
+    @media (orientation: landscape) and (max-height: 600px) {
+      #study-card-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        align-items: center;
+      }
+      #timer-display {
+        font-size: 3.5rem !important;
+      }
+    }
   </style>
   <meta name="theme-color" content="#6D28D9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -94,6 +195,9 @@
           <button data-tab="edital" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-colors text-slate-600 dark:text-[#A59FC2] hover:bg-slate-100 dark:hover:bg-[#251F3A]">
             <span>Edital Verticalizado</span>
           </button>
+          <button data-tab="notas" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-colors text-slate-600 dark:text-[#A59FC2] hover:bg-slate-100 dark:hover:bg-[#251F3A]">
+            <span>Anotações / Post-its</span>
+          </button>
           <button data-tab="materias" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-semibold text-sm transition-colors text-slate-600 dark:text-[#A59FC2] hover:bg-slate-100 dark:hover:bg-[#251F3A]">
             <span>Matérias &amp; Metas</span>
           </button>
@@ -135,6 +239,7 @@
         <button data-tab="estatisticas" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#A59FC2]">Estatísticas</button>
         <button data-tab="simulados" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#A59FC2]">Simulados</button>
         <button data-tab="edital" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#A59FC2]">Edital</button>
+        <button data-tab="notas" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#A59FC2]">Notas</button>
         <button data-tab="materias" class="nav-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#A59FC2]">Matérias</button>
       </nav>
 
@@ -154,6 +259,37 @@
             <button onclick="switchTab('materias')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-[#251F3A] text-brand-700 dark:text-brand-500 hover:opacity-80">
               Gerenciar Concursos
             </button>
+          </div>
+        </div>
+
+        <!-- Goals Progress Banner (Meta Diária e Semanal) -->
+        <div id="goals-banner" class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-4 grid sm:grid-cols-2 gap-4 shadow-sm">
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-600 dark:text-[#A59FC2]">Meta Diária</span>
+              <span id="goal-daily-text" class="font-mono font-bold text-brand-700 dark:text-brand-500">0h 00m / 8h 00m</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-[#2D2645] rounded-full overflow-hidden">
+              <div id="goal-daily-bar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+              <span class="text-slate-600 dark:text-[#A59FC2]">Meta Semanal</span>
+              <span id="goal-weekly-text" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">0h 00m / 48h 00m</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-[#2D2645] rounded-full overflow-hidden">
+              <div id="goal-weekly-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Backup Reminder Banner -->
+        <div id="backup-alert" class="hidden bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-semibold text-amber-800 dark:text-amber-300">⚠️ Lembrete de segurança: faz mais de 7 dias desde seu último backup em arquivo JSON.</span>
+          <div class="flex gap-2">
+            <button onclick="exportData()" class="px-3 py-1 rounded-lg bg-amber-600 text-white font-bold hover:opacity-90">Baixar Backup Agora</button>
+            <button onclick="dismissBackupAlert()" class="px-2 py-1 text-amber-700 dark:text-amber-400 font-semibold">Dispensar</button>
           </div>
         </div>
 
@@ -208,6 +344,7 @@
               </div>
             </div>
 
+            <div id="study-card-grid">
             <!-- Timer Display -->
             <div class="text-center my-6">
               <div id="pomo-status" class="text-xs font-bold uppercase tracking-widest text-brand-600 dark:text-brand-500 mb-2 hidden">Ciclo 1 — Foco</div>
@@ -215,10 +352,13 @@
             </div>
 
             <!-- Controls -->
-            <div class="flex justify-center gap-3">
+            <div class="flex flex-wrap justify-center gap-2.5">
               <button id="btn-start" onclick="startTimer()" class="px-8 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition">Iniciar</button>
               <button id="btn-pause" onclick="pauseTimer()" class="hidden px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md transition">Pausar</button>
               <button id="btn-stop" onclick="openSaveModal()" class="hidden px-6 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md transition">Encerrar &amp; Salvar</button>
+              <button id="btn-zen" onclick="toggleZenMode()" class="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-[#251F3A] text-slate-700 dark:text-[#F3F0FF] font-bold text-sm hover:opacity-80 transition">🧘 Foco Total</button>
+              <button onclick="openManualSessionModal()" class="px-4 py-3 rounded-2xl border border-brand-200 dark:border-[#3D335E] text-brand-700 dark:text-brand-400 font-bold text-sm hover:bg-brand-50 dark:hover:bg-[#251F3A] transition">+ Sessão Manual</button>
+            </div>
             </div>
           </div>
         </section>
@@ -276,7 +416,10 @@
           </div>
 
           <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5">
-            <h3 class="font-bold text-sm mb-4">Sessões Recentes</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h3 class="font-bold text-sm">Sessões Recentes</h3>
+              <button onclick="openManualSessionModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-600 text-white hover:bg-brand-700 transition">+ Registrar Manual</button>
+            </div>
             <div id="sessions-list" class="space-y-3"></div>
           </div>
         </section>
@@ -339,6 +482,33 @@
           </div>
         </section>
 
+        <!-- TAB ANOTAÇÕES / POST-ITS -->
+        <section id="tab-notas" class="tab-panel hidden space-y-6">
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 space-y-4">
+            <div>
+              <h2 class="text-xl font-extrabold">Bloco de Anotações &amp; Post-its</h2>
+              <p class="text-xs text-slate-500 dark:text-[#A59FC2]">Lembretes rápidos, dúvidas recorrentes e artigos para revisar.</p>
+            </div>
+            <div class="space-y-3">
+              <input id="note-title" placeholder="Título (opcional)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm font-semibold" />
+              <textarea id="note-body" rows="3" placeholder="Escreva sua anotação rápida aqui..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm"></textarea>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                  <span class="text-slate-500 dark:text-[#A59FC2]">Cor do post-it:</span>
+                  <button type="button" onclick="selectNoteColor('#FEF3C7')" class="note-color-btn w-6 h-6 rounded-full bg-amber-100 border-2 border-amber-400"></button>
+                  <button type="button" onclick="selectNoteColor('#EDE9FE')" class="note-color-btn w-6 h-6 rounded-full bg-violet-100 border-2 border-violet-300"></button>
+                  <button type="button" onclick="selectNoteColor('#DCFCE7')" class="note-color-btn w-6 h-6 rounded-full bg-emerald-100 border-2 border-emerald-300"></button>
+                  <button type="button" onclick="selectNoteColor('#DBEAFE')" class="note-color-btn w-6 h-6 rounded-full bg-sky-100 border-2 border-sky-300"></button>
+                  <button type="button" onclick="selectNoteColor('#FFE4E6')" class="note-color-btn w-6 h-6 rounded-full bg-rose-100 border-2 border-rose-300"></button>
+                </div>
+                <button onclick="addNote()" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold text-sm hover:bg-brand-700 transition">Adicionar Post-it</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="notes-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
         <!-- TAB 4: MATÉRIAS & METAS -->
         <section id="tab-materias" class="tab-panel hidden space-y-6">
           <!-- Add Subject -->
@@ -365,6 +535,24 @@
               <button onclick="addExam()" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold text-sm">Adicionar</button>
             </div>
             <div id="exams-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Metas de Horas -->
+          <div class="bg-white dark:bg-[#1A1629] border border-slate-200/80 dark:border-[#2D2645] rounded-2xl p-5 space-y-4">
+            <h3 class="font-bold text-base">Metas de Horas de Estudo</h3>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Meta Diária (horas)</label>
+                <input id="cfg-daily-goal" type="number" step="0.5" min="0.5" value="8" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm font-mono font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Meta Semanal (horas)</label>
+                <input id="cfg-weekly-goal" type="number" step="0.5" min="1" value="48" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] text-sm font-mono font-bold" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button onclick="saveGoalsConfig()" class="px-5 py-2 rounded-xl bg-brand-600 text-white font-bold text-sm hover:bg-brand-700 transition">Salvar Metas</button>
+            </div>
           </div>
 
           <!-- Backup -->
@@ -412,6 +600,78 @@
     </div>
   </div>
 
+
+  <!-- Manual Session Modal -->
+  <div id="manual-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white dark:bg-[#1A1629] border border-slate-200 dark:border-[#2D2645] rounded-3xl p-6 max-w-md w-full space-y-4 shadow-xl">
+      <h3 class="font-extrabold text-lg">Registrar Sessão Manual</h3>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Matéria</label>
+          <input id="man-subject" list="subjects-datalist" placeholder="Ex: Direito Constitucional" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Subassunto</label>
+          <input id="man-topic" placeholder="Ex: Direitos Fundamentais" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Duração (minutos)</label>
+            <input id="man-minutes" type="number" min="1" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Data</label>
+            <input id="man-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Comentários (opcional)</label>
+          <textarea id="man-comment" rows="2" placeholder="Ex: Estudei pelo PDF sem cronômetro..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('manual-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-[#251F3A]">Cancelar</button>
+        <button onclick="saveManualSession()" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Sessão</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Session Modal -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white dark:bg-[#1A1629] border border-slate-200 dark:border-[#2D2645] rounded-3xl p-6 max-w-md w-full space-y-4 shadow-xl">
+      <h3 class="font-extrabold text-lg">Editar Sessão</h3>
+      <input type="hidden" id="edit-id" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Matéria</label>
+          <input id="edit-subject" list="subjects-datalist" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Subassunto</label>
+          <input id="edit-topic" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Duração (minutos)</label>
+            <input id="edit-minutes" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Data</label>
+            <input id="edit-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Comentários</label>
+          <textarea id="edit-comment" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('edit-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-[#251F3A]">Cancelar</button>
+        <button onclick="confirmEditSession()" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'mentorix_v3_clean';
     const PALETTE_24 = [
@@ -441,11 +701,13 @@
 
     function loadState() {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) { const p = JSON.parse(raw); if (!p.edital) p.edital = []; return p; }
-      return { subjects: [], sessions: [], exams: [], simulados: [], edital: [] };
+      if (raw) { const p = JSON.parse(raw); if (!p.edital) p.edital = []; if (!p.notes) p.notes = []; if (!p.goals) p.goals = { dailyHours: 8, weeklyHours: 48 }; return p; }
+      return { subjects: [], sessions: [], exams: [], simulados: [], edital: [], notes: [], goals: { dailyHours: 8, weeklyHours: 48 }, lastBackup: Date.now() };
     }
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      // Backup automático em cópia redundante no localStorage
+      try { localStorage.setItem('mentorix_auto_backup', JSON.stringify(state)); } catch (e) {}
     }
 
     function updateThemeLabels() {
@@ -472,6 +734,7 @@
       if (tabId === 'materias') renderManage();
       if (tabId === 'simulados') renderSimulados();
       if (tabId === 'edital') renderEdital();
+      if (tabId === 'notas') renderNotes();
     }
     document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
@@ -642,7 +905,7 @@
       });
       saveState();
       renderDatalists();
-      renderStreak();
+      renderStreak(); renderGoals();
       discardSession();
     }
 
@@ -791,6 +1054,9 @@
               <div class="font-mono font-bold text-sm">${formatHMS(s.durationSeconds)}</div>
               <div class="text-[11px] text-slate-400">${new Date(s.date).toLocaleDateString('pt-BR')}</div>
             </div>
+            <button onclick="openEditSessionModal('${s.id}')" title="Editar sessão" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-[#251F3A] transition">
+              Editar
+            </button>
             <button onclick="deleteSession('${s.id}')" title="Excluir sessão" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition">
               Excluir
             </button>
@@ -803,7 +1069,7 @@
       if (!confirm('Deseja realmente excluir esta sessão?')) return;
       state.sessions = state.sessions.filter(s => s.id !== id);
       saveState();
-      renderStreak();
+      renderStreak(); renderGoals();
       renderStats();
     }
 
@@ -885,6 +1151,8 @@
       saveState();
       renderCountdown();
       renderStreak();
+      renderGoals();
+      checkBackupAlert(); renderGoals();
       renderManage();
     }
     function deleteExam(id) {
@@ -892,6 +1160,8 @@
       saveState();
       renderCountdown();
       renderStreak();
+      renderGoals();
+      checkBackupAlert(); renderGoals();
       renderManage();
     }
     function renderManage() {
@@ -920,6 +1190,9 @@
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'mentorix-backup.json';
+      state.lastBackup = Date.now();
+      saveState();
+      checkBackupAlert();
       a.click();
     }
     function importData(event) {
@@ -932,6 +1205,8 @@
         renderDatalists();
         renderCountdown();
       renderStreak();
+      renderGoals();
+      checkBackupAlert(); renderGoals();
         renderManage();
         alert('Backup importado com sucesso!');
       };
@@ -1112,7 +1387,79 @@
               ${list.map(s => `<tr><td>${new Date(s.date).toLocaleDateString('pt-BR')}</td><td>${s.subjectName}</td><td>${s.topic}</td><td>${formatHMS(s.durationSeconds)}</td><td>${s.comment || ''}</td></tr>`).join('')}
             </tbody>
           </table>
-          <script>window.onload = () => window.print();<\/script>
+        
+  <!-- Manual Session Modal -->
+  <div id="manual-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white dark:bg-[#1A1629] border border-slate-200 dark:border-[#2D2645] rounded-3xl p-6 max-w-md w-full space-y-4 shadow-xl">
+      <h3 class="font-extrabold text-lg">Registrar Sessão Manual</h3>
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Matéria</label>
+          <input id="man-subject" list="subjects-datalist" placeholder="Ex: Direito Constitucional" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Subassunto</label>
+          <input id="man-topic" placeholder="Ex: Direitos Fundamentais" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Duração (minutos)</label>
+            <input id="man-minutes" type="number" min="1" value="60" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Data</label>
+            <input id="man-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Comentários (opcional)</label>
+          <textarea id="man-comment" rows="2" placeholder="Ex: Estudei pelo PDF sem cronômetro..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('manual-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-[#251F3A]">Cancelar</button>
+        <button onclick="saveManualSession()" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Sessão</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Session Modal -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
+    <div class="bg-white dark:bg-[#1A1629] border border-slate-200 dark:border-[#2D2645] rounded-3xl p-6 max-w-md w-full space-y-4 shadow-xl">
+      <h3 class="font-extrabold text-lg">Editar Sessão</h3>
+      <input type="hidden" id="edit-id" />
+      <div class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Matéria</label>
+          <input id="edit-subject" list="subjects-datalist" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Subassunto</label>
+          <input id="edit-topic" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Duração (minutos)</label>
+            <input id="edit-minutes" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A] font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Data</label>
+            <input id="edit-date" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 dark:text-[#A59FC2] mb-1">Comentários</label>
+          <textarea id="edit-comment" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#2D2645] bg-slate-50 dark:bg-[#0F0D1A]"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="document.getElementById('edit-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-[#251F3A]">Cancelar</button>
+        <button onclick="confirmEditSession()" class="px-5 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <script>window.onload = () => window.print();<\/script>
         </body>
         </html>
       `);
@@ -1141,6 +1488,201 @@
       });
     }
 
+
+    // Modo Zen (Foco Total)
+    function toggleZenMode() {
+      document.body.classList.toggle('zen-mode');
+      const btn = document.getElementById('btn-zen');
+      if (btn) btn.textContent = document.body.classList.contains('zen-mode') ? '↩ Sair do Foco' : '🧘 Foco Total';
+    }
+
+    // Metas de Horas (Diária e Semanal)
+    function saveGoalsConfig() {
+      const d = parseFloat(document.getElementById('cfg-daily-goal').value) || 8;
+      const w = parseFloat(document.getElementById('cfg-weekly-goal').value) || 48;
+      state.goals = { dailyHours: d, weeklyHours: w };
+      saveState();
+      renderGoals();
+      alert('Metas de horas salvas!');
+    }
+    function renderGoals() {
+      const goals = state.goals || { dailyHours: 8, weeklyHours: 48 };
+      const dailyInput = document.getElementById('cfg-daily-goal');
+      const weeklyInput = document.getElementById('cfg-weekly-goal');
+      if (dailyInput && weeklyInput) {
+        dailyInput.value = goals.dailyHours;
+        weeklyInput.value = goals.weeklyHours;
+      }
+      const now = new Date();
+      const todayStr = now.toDateString();
+      const startOfWeek = new Date(now);
+      startOfWeek.setHours(0,0,0,0);
+      startOfWeek.setDate(now.getDate() - now.getDay());
+
+      let todaySec = 0, weekSec = 0;
+      state.sessions.forEach(s => {
+        const d = new Date(s.date);
+        if (d.toDateString() === todayStr) todaySec += s.durationSeconds;
+        if (d >= startOfWeek) weekSec += s.durationSeconds;
+      });
+      const fmtHM = sec => `${Math.floor(sec/3600)}h ${String(Math.floor((sec%3600)/60)).padStart(2,'0')}m`;
+      const dTarget = goals.dailyHours * 3600;
+      const wTarget = goals.weeklyHours * 3600;
+
+      document.getElementById('goal-daily-text').textContent = `${fmtHM(todaySec)} / ${fmtHM(dTarget)}`;
+      document.getElementById('goal-daily-bar').style.width = Math.min(100, (todaySec / dTarget) * 100) + '%';
+      document.getElementById('goal-weekly-text').textContent = `${fmtHM(weekSec)} / ${fmtHM(wTarget)}`;
+      document.getElementById('goal-weekly-bar').style.width = Math.min(100, (weekSec / wTarget) * 100) + '%';
+    }
+
+    // Lembrete de Backup (7 dias)
+    function checkBackupAlert() {
+      const last = state.lastBackup || 0;
+      const days = (Date.now() - last) / 86400000;
+      const el = document.getElementById('backup-alert');
+      if (el) el.classList.toggle('hidden', !(state.sessions.length >= 10 && days >= 7));
+    }
+    function dismissBackupAlert() {
+      state.lastBackup = Date.now();
+      saveState();
+      document.getElementById('backup-alert').classList.add('hidden');
+    }
+
+    // Sessão Manual
+    function openManualSessionModal() {
+      document.getElementById('man-subject').value = '';
+      document.getElementById('man-topic').value = '';
+      document.getElementById('man-minutes').value = 60;
+      document.getElementById('man-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('man-comment').value = '';
+      document.getElementById('manual-modal').classList.remove('hidden');
+    }
+    function saveManualSession() {
+      const subjName = document.getElementById('man-subject').value.trim() || 'Sem matéria';
+      const topicName = document.getElementById('man-topic').value.trim() || 'Geral';
+      const minutes = parseInt(document.getElementById('man-minutes').value) || 0;
+      const dateStr = document.getElementById('man-date').value;
+      const comment = document.getElementById('man-comment').value.trim();
+      if (minutes <= 0) { alert('Informe uma duração válida em minutos.'); return; }
+
+      let subj = state.subjects.find(s => s.name.toLowerCase() === subjName.toLowerCase());
+      if (!subj) {
+        subj = { id: Date.now().toString(), name: subjName, color: PALETTE_24[state.subjects.length % PALETTE_24.length], topics: [] };
+        state.subjects.push(subj);
+      }
+      if (!subj.topics.includes(topicName)) subj.topics.push(topicName);
+
+      const isoDate = dateStr ? new Date(dateStr + 'T12:00:00').toISOString() : new Date().toISOString();
+      state.sessions.unshift({
+        id: Date.now().toString(),
+        subjectId: subj.id,
+        subjectName: subj.name,
+        color: subj.color,
+        topic: topicName,
+        mode: 'manual-entry',
+        durationSeconds: minutes * 60,
+        comment,
+        date: isoDate
+      });
+      saveState();
+      renderDatalists();
+      renderStreak();
+      renderGoals();
+      document.getElementById('manual-modal').classList.add('hidden');
+      if (!document.getElementById('tab-estatisticas').classList.contains('hidden')) renderStats();
+    }
+
+    // Editar Sessão Existente
+    function openEditSessionModal(id) {
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('edit-id').value = s.id;
+      document.getElementById('edit-subject').value = s.subjectName;
+      document.getElementById('edit-topic').value = s.topic;
+      document.getElementById('edit-minutes').value = Math.max(1, Math.round(s.durationSeconds / 60));
+      document.getElementById('edit-date').value = s.date.slice(0, 10);
+      document.getElementById('edit-comment').value = s.comment || '';
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+    function confirmEditSession() {
+      const id = document.getElementById('edit-id').value;
+      const s = state.sessions.find(x => x.id === id);
+      if (!s) return;
+      const subjName = document.getElementById('edit-subject').value.trim() || 'Sem matéria';
+      const topicName = document.getElementById('edit-topic').value.trim() || 'Geral';
+      const minutes = parseInt(document.getElementById('edit-minutes').value) || 1;
+      const dateStr = document.getElementById('edit-date').value;
+      const comment = document.getElementById('edit-comment').value.trim();
+
+      let subj = state.subjects.find(x => x.name.toLowerCase() === subjName.toLowerCase());
+      if (!subj) {
+        subj = { id: Date.now().toString(), name: subjName, color: PALETTE_24[state.subjects.length % PALETTE_24.length], topics: [] };
+        state.subjects.push(subj);
+      }
+      if (!subj.topics.includes(topicName)) subj.topics.push(topicName);
+
+      s.subjectId = subj.id;
+      s.subjectName = subj.name;
+      s.color = subj.color;
+      s.topic = topicName;
+      s.durationSeconds = minutes * 60;
+      s.comment = comment;
+      if (dateStr) s.date = new Date(dateStr + 'T12:00:00').toISOString();
+
+      saveState();
+      renderDatalists();
+      renderStreak();
+      renderGoals();
+      renderStats();
+      document.getElementById('edit-modal').classList.add('hidden');
+    }
+
+    // Bloco de Anotações & Post-its
+    let selectedNoteColor = '#FEF3C7';
+    function selectNoteColor(color) {
+      selectedNoteColor = color;
+    }
+    function addNote() {
+      const title = document.getElementById('note-title').value.trim();
+      const body = document.getElementById('note-body').value.trim();
+      if (!body && !title) return;
+      state.notes.unshift({
+        id: Date.now().toString(),
+        title,
+        body,
+        color: selectedNoteColor,
+        date: new Date().toISOString()
+      });
+      document.getElementById('note-title').value = '';
+      document.getElementById('note-body').value = '';
+      saveState();
+      renderNotes();
+    }
+    function deleteNote(id) {
+      state.notes = state.notes.filter(n => n.id !== id);
+      saveState();
+      renderNotes();
+    }
+    function renderNotes() {
+      const grid = document.getElementById('notes-grid');
+      if (!state.notes || !state.notes.length) {
+        grid.innerHTML = '<p class="col-span-full text-sm text-slate-400 text-center py-6">Nenhum post-it criado ainda.</p>';
+        return;
+      }
+      grid.innerHTML = state.notes.map(n => `
+        <div class="rounded-2xl p-4 shadow-sm border border-black/5 text-[#1E1B2E] flex flex-col justify-between min-h-[130px]" style="background:${n.color}">
+          <div>
+            ${n.title ? `<h4 class="font-extrabold text-sm mb-1">${n.title}</h4>` : ''}
+            <p class="text-xs whitespace-pre-wrap leading-relaxed">${n.body}</p>
+          </div>
+          <div class="flex items-center justify-between mt-3 pt-2 border-t border-black/10 text-[10px] font-semibold opacity-70">
+            <span>${new Date(n.date).toLocaleDateString('pt-BR')}</span>
+            <button onclick="deleteNote('${n.id}')" class="text-rose-700 hover:underline">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
     // Init
     window.addEventListener('DOMContentLoaded', () => {
       updateThemeLabels();
@@ -1148,6 +1690,8 @@
       renderDatalists();
       renderCountdown();
       renderStreak();
+      renderGoals();
+      checkBackupAlert(); renderGoals();
       setTimeout(() => {
         const sp = document.getElementById('splash-screen');
         sp.style.opacity = '0';
